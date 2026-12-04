@@ -60,7 +60,7 @@ export function CartView({ locale, t, tq, freeFrom, quoteThreshold = 20 }: { loc
         {quote && quote.shipping > 0 && (
           <p className="mt-3 text-xs text-stone-500">{t.freeFrom} {formatTND(freeFrom, locale)}</p>
         )}
-        {bulk && <p className="mt-4 rounded-lg bg-gold/10 px-3 py-2 text-center text-sm font-semibold text-[#8a6d1c]">{tq.bulkHint}</p>}
+        {bulk && <p className="mt-4 rounded-lg bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand-dark">{tq.bulkHint}</p>}
         <div className={`mt-5 flex flex-col gap-2 ${bulk ? "flex-col-reverse" : ""}`}>
           <Link href={`/${locale}/commande`} aria-disabled={!quote || quote.invalid.length > 0} className={`${bulk ? "btn-ghost" : "btn-primary"} w-full ${!quote || quote.invalid.length ? "pointer-events-none opacity-50" : ""}`}>
             {t.checkout}

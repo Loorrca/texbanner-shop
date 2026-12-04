@@ -279,7 +279,7 @@ export function ProductEditor({
         <div className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <label className="flex items-center justify-between gap-3">
             <span className="font-bold">En vente</span>
-            <input type="checkbox" className="h-5 w-5 accent-[#c8102e]" checked={p.active} onChange={(e) => set("active", e.target.checked)} />
+            <input type="checkbox" className="h-5 w-5 accent-brand" checked={p.active} onChange={(e) => set("active", e.target.checked)} />
           </label>
           <p className="mt-1 text-xs text-stone-500">{p.active ? "Visible dans la boutique." : "Masqué : seuls les administrateurs le voient."}</p>
           <dl className="mt-4 space-y-1 border-t border-stone-100 pt-3 text-sm">

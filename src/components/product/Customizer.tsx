@@ -220,7 +220,7 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
               <div className="text-2xl font-extrabold">{formatTND(unitPrice * quantity, locale)}</div>
             </div>
           </div>
-          {bulk && <p className="mt-4 rounded-lg bg-gold/10 px-3 py-2 text-center text-sm font-semibold text-[#8a6d1c]">{t.bulkHint}</p>}
+          {bulk && <p className="mt-4 rounded-lg bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand-dark">{t.bulkHint}</p>}
           {/* Above the threshold the quote becomes the main action, but buying directly stays possible. */}
           <div className={`mt-5 flex flex-col gap-2 ${bulk ? "flex-col-reverse" : ""}`}>
             <button type="button" onClick={addToCart} className={`${bulk ? "btn-ghost" : "btn-primary"} w-full text-lg`}>

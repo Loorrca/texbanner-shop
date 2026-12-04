@@ -135,7 +135,12 @@ const fr = {
     title: "L'atelier Tex Banner",
     body: "Agence de communication graphique et digitale, Tex Banner fabrique drapeaux, winflags, banderoles, articles de fête, articles publicitaires et décorations lumineuses pour les municipalités, entreprises, clubs et particuliers. Nos drapeaux sont imprimés sur maille polyester 115 g/m² par sublimation, pour des couleurs vives et une bonne tenue en extérieur.",
   },
-  footer: { rights: "Tous droits réservés.", pricesTTC: "Prix en dinars tunisiens, TTC." },
+  footer: {
+    rights: "Tous droits réservés.",
+    pricesTTC: "Prix en dinars tunisiens, TTC.",
+    ctaTitle: "Un projet de drapeaux ou de banderoles ?",
+    ctaText: "Appelez-nous ou écrivez-nous pour un devis.",
+  },
   lang: "العربية",
 };
 
@@ -268,7 +273,12 @@ const ar: Dict = {
     title: "ورشة تاكس بانر",
     body: "تاكس بانر وكالة اتصال جرافيكي ورقمي، تصنع الأعلام واللافتات وأدوات الحفلات والمواد الإشهارية والزينة الضوئية لفائدة البلديات والشركات والجمعيات والأفراد. تُطبع أعلامنا على قماش بوليستر 115 غ/م² بتقنية التسامي الحراري، لألوان زاهية ومقاومة جيدة في الهواء الطلق.",
   },
-  footer: { rights: "جميع الحقوق محفوظة.", pricesTTC: "الأسعار بالدينار التونسي، شاملة الأداءات." },
+  footer: {
+    rights: "جميع الحقوق محفوظة.",
+    pricesTTC: "الأسعار بالدينار التونسي، شاملة الأداءات.",
+    ctaTitle: "لديكم مشروع أعلام أو لافتات؟",
+    ctaText: "اتصلوا بنا أو راسلونا للحصول على عرض سعر.",
+  },
   lang: "Français",
 };
 

@@ -29,7 +29,7 @@ const PAGE = `<!doctype html>
 <title>${SHOP.name} — Boutique en maintenance</title>
 <link rel="icon" href="/icon.png">
 <style>
-  :root { --brand:#c8102e; --gold:#c9a227; --ink:#141414; --paper:#faf7f2; }
+  :root { --brand:#d20a14; --ink:#0c1d40; --paper:#faf7f2; }
   * { box-sizing: border-box; }
   body {
     margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
@@ -40,10 +40,10 @@ const PAGE = `<!doctype html>
     width:100%; max-width:560px; background:#fff; border-radius:24px; padding:40px 32px; text-align:center;
     box-shadow:0 1px 3px rgba(0,0,0,.06); border:1px solid #e7e5e4;
   }
-  .logo { height:72px; width:auto; margin:0 auto 24px; display:block; }
+  .logo { width:280px; max-width:100%; height:auto; margin:0 auto 24px; display:block; }
   h1 { margin:0 0 10px; font-size:1.5rem; line-height:1.3; }
   p { margin:0 0 6px; color:#57534e; line-height:1.6; }
-  .rule { height:3px; width:64px; margin:26px auto; border-radius:3px; background:linear-gradient(90deg,var(--gold),var(--brand)); }
+  .rule { height:3px; width:64px; margin:26px auto; border-radius:3px; background:linear-gradient(90deg,var(--ink),var(--brand)); }
   .ar { direction:rtl; }
   .contact { margin-top:26px; padding-top:22px; border-top:1px solid #f0efed; font-size:.95rem; }
   .contact a { color:var(--brand); font-weight:700; text-decoration:none; }

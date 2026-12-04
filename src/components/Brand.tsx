@@ -1,17 +1,27 @@
 import Image from "next/image";
-import logo from "../../public/images/logo-texbanner.webp";
+import colour from "../../public/images/logo-texbanner-header.webp";
+import white from "../../public/images/logo-texbanner-header-white.webp";
 
-/** Official Sté Tex Banner logo (red oval, FR + AR wordmark). */
-export function Brand({ size = "md", priority = false }: { size?: "sm" | "md" | "lg"; priority?: boolean }) {
-  const height = { sm: 56, md: 80, lg: 128 }[size];
+/**
+ * Tex Banner logo: the banner mark with the TEX / BANNER wordmark.
+ *
+ * The rule and the "DRAPEAUX • FANIONS…" tagline of the full logo are left out here: at header
+ * size they are a few pixels tall and unreadable, and they are French only, which the Arabic
+ * pages would show too. The full logo (public/images/logo-texbanner.webp) is used where there is
+ * room for it — the maintenance page, the social preview image, the schema.org markup.
+ *
+ * `onDark` is the version for the navy footer: BANNER turns white, the banner mark keeps its navy
+ * (a shade lighter, with a thin light outline so it stands off the background), the red is unchanged.
+ */
+export function Brand({ size = "md", onDark = false, priority = false }: { size?: "sm" | "md" | "lg"; onDark?: boolean; priority?: boolean }) {
+  const height = { sm: 44, md: 56, lg: 88 }[size];
   return (
     <Image
-      src={logo}
-      alt="Sté Tex Banner — شركة تاكس بانر"
+      src={onDark ? white : colour}
+      alt="Tex Banner — تاكس بانر"
       height={height}
       style={{ width: "auto", height }}
       priority={priority}
-      className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
     />
   );
 }
