@@ -4,6 +4,7 @@ import "../globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { THEME_KEY } from "@/lib/theme";
 import { dir, getDict, isLocale } from "@/lib/i18n";
 
 // The catalogue and the home photos come from the database: render on request.
@@ -26,7 +27,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={dir(locale)}>
+    // suppressHydrationWarning: the script below may add the "dark" class before React loads.
+    <html lang={locale} dir={dir(locale)} suppressHydrationWarning>
+      <head>
+        {/* Applies a saved night-mode choice before the first paint, so the page never flashes white. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+      </head>
       <body className="min-h-screen font-sans">
         <CartProvider>
           <Header locale={locale} />

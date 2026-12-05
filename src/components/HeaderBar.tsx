@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
+import { ThemeToggle } from "./ThemeToggle";
 import { useCart } from "./cart/CartProvider";
 import { ChevronDown, CloseIcon, MailIcon, MenuIcon } from "./icons";
 import type { Dict } from "@/lib/i18n";
@@ -65,7 +66,8 @@ export function HeaderBar({ locale, t, lang, categories }: Props) {
     <header className="sticky top-0 z-40 bg-white">
       <div className="mx-auto flex h-20 max-w-[77.5rem] items-center gap-6 px-4 lg:h-24 lg:px-6">
         <Link href={home} aria-label="Tex Banner" className="shrink-0">
-          <Brand className="h-14 w-auto lg:h-[4.5rem]" priority />
+          <Brand className="h-14 w-auto lg:h-[4.5rem] dark:hidden" priority />
+          <Brand onDark className="hidden h-14 w-auto lg:h-[4.5rem] dark:block" />
         </Link>
 
         <nav ref={navRef} className={`hidden min-w-0 flex-1 justify-center xl:flex ${folded ? "invisible" : ""}`} aria-label={t.menu} inert={folded}>
@@ -104,6 +106,7 @@ export function HeaderBar({ locale, t, lang, categories }: Props) {
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-3 xl:ms-0">
+          <ThemeToggle labels={{ dark: t.dark, light: t.light }} />
           <Suspense>
             <LangSwitch locale={locale} label={lang} />
           </Suspense>

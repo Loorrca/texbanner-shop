@@ -39,7 +39,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* ================================================================ hero */}
       <section className="hero relative overflow-hidden text-white">
         <svg className="pointer-events-none absolute -top-px left-0 z-20 h-10 w-full lg:h-14 rtl:-scale-x-100" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden>
-          <path d="M0,0 H1440 V4 C1060,6 640,20 0,58 Z" fill="#fff" />
+          <path d="M0,0 H1440 V4 C1060,6 640,20 0,58 Z" className="surface-fill" />
         </svg>
         {/* The photo keeps its own proportions on large screens, so the pole and the city stay in frame. */}
         <div className="relative aspect-[1048/624] w-full lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-[1048/624] lg:h-full lg:w-auto lg:max-w-[62%]">
@@ -67,7 +67,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <svg className="pointer-events-none absolute -bottom-px left-0 z-20 h-16 w-full lg:h-[5.625rem] rtl:-scale-x-100" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden>
           <path d="M0,0 C320,58 760,90 1440,94 V110 H0 Z" fill="#d20a14" />
-          <path d="M0,82 C420,72 900,98 1440,101 V110 H0 Z" fill="#fff" />
+          <path d="M0,82 C420,72 900,98 1440,101 V110 H0 Z" className="surface-fill" />
         </svg>
       </section>
 
@@ -90,7 +90,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* =============================================================== about */}
-      <section id="about" className="scroll-mt-28 bg-[linear-gradient(90deg,#f8f9fc_0%,#eef1f6_100%)] py-8">
+      <section id="about" className="scroll-mt-28 bg-[linear-gradient(90deg,#f8f9fc_0%,#eef1f6_100%)] py-8 dark:bg-[linear-gradient(90deg,#0c1530_0%,#101b37_100%)]">
         <div className="relative mx-auto grid max-w-[83.75rem] items-center gap-10 px-4 lg:grid-cols-[1.05fr_1fr] lg:px-6">
           <div className="relative aspect-[16/7.1] overflow-hidden rounded-2xl shadow-[0_6px_24px_rgba(12,29,64,.10)]">
             <Image src={images.about} alt={`${t.about.titleA} ${t.about.accent}`} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
@@ -157,7 +157,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 const Icon = STEP_ICONS[i];
                 return (
                   <li key={s.t} className="relative">
-                    <span className="mx-auto grid h-[5.25rem] w-[5.25rem] place-items-center rounded-full bg-white text-ink shadow-[0_0_0_6px_rgba(255,255,255,.06)]">
+                    <span className="mx-auto grid h-[5.25rem] w-[5.25rem] place-items-center rounded-full bg-white text-ink shadow-[0_0_0_6px_rgba(255,255,255,.06)] stay-light">
                       <Icon className="h-10 w-10" />
                     </span>
                     <h3 className="mt-4 text-[0.9375rem] font-bold">{s.t}</h3>

@@ -9,12 +9,12 @@ const OUTLINE =
 export function TunisiaMap({ label, className }: { label: string; className?: string }) {
   return (
     <svg viewBox="-6 -52 300 478" className={className} role="img" aria-label={label}>
-      <path d={OUTLINE} fill="#dde2eb" stroke="#cfd6e2" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d={OUTLINE} className="fill-[#dde2eb] stroke-[#cfd6e2] dark:fill-[#1c2a50] dark:stroke-[#2a3a64]" strokeWidth="1.2" strokeLinejoin="round" />
       {/* Pin: its tip sits exactly on Tunis */}
       <g transform="translate(132.3 31.8) scale(1.5)">
         <path d="M0 0C-3-9-12-14-12-24a12 12 0 0 1 24 0C12-14 3-9 0 0Z" fill="#d20a14" />
         <circle cx="0" cy="-24" r="4.6" fill="#fff" />
-        <text x="15" y="-15" fontSize="17" fontWeight="700" fill="#0c1d40" fontFamily="inherit">
+        <text x="15" y="-15" fontSize="17" fontWeight="700" className="fill-ink dark:fill-[#e8edf7]" fontFamily="inherit">
           {label}
         </text>
       </g>

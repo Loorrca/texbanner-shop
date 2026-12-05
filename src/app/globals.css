@@ -2,6 +2,9 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/cairo";
 
+/* Night mode: on when <html> has the "dark" class (button in the header, remembered per device). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Inter for Latin text; Arabic characters, which Inter does not have, fall through to Cairo. */
   --font-sans: "Inter Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
@@ -57,4 +60,51 @@ body {
   [dir="rtl"] .hero-fade {
     background: linear-gradient(0deg, #0b2456 0%, rgba(11, 36, 86, 0) 35%);
   }
+}
+
+/* ---------------------------------------------------------------- night mode
+ * The site is written in light colours; night mode re-maps them here in one place instead of
+ * a dark: variant on every element. The neutral scale (stone) is inverted, so its light
+ * backgrounds turn dark and its grey texts turn light; white surfaces become navy cards, and
+ * navy text becomes near-white. Brand red and the white text on red or navy are unchanged.
+ */
+.dark {
+  color-scheme: dark;
+  --color-paper: #0a1226;
+  --color-stone-50: #16223f;
+  --color-stone-100: #1a2747;
+  --color-stone-200: #263459;
+  --color-stone-300: #33436b;
+  --color-stone-400: #7a87a6;
+  --color-stone-500: #97a3bd;
+  --color-stone-600: #b0bacf;
+  --color-stone-700: #c8d0e0;
+}
+.dark body {
+  color: #e8edf7;
+}
+.dark .bg-white,
+.dark .field {
+  background-color: #111c38;
+}
+.dark .text-ink {
+  color: #e8edf7;
+}
+.dark .ring-ink\/20 {
+  --tw-ring-color: rgb(232 237 247 / 0.3);
+}
+.dark .bg-ink {
+  background-color: #132857;
+}
+/* Shapes drawn to blend into the white of the page follow the surface colour. */
+.surface-fill {
+  fill: #fff;
+}
+.dark .surface-fill {
+  fill: #111c38;
+}
+/* Elements that must stay light in both modes (e.g. the white step circles on the navy panel). */
+.dark .stay-light {
+  background-color: #fff;
+  color: var(--color-ink);
 }
