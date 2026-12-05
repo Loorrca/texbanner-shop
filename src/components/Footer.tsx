@@ -30,7 +30,7 @@ export async function Footer({ locale }: { locale: Locale }) {
           <path d="M0,140 C220,128 420,92 600,46 V140 Z" fill="#d20a14" />
           <path d="M0,140 C240,134 440,108 600,70 V140 Z" fill="#061634" />
         </svg>
-        <div className="relative mx-auto flex max-w-[1240px] flex-col gap-8 px-4 pt-9 pb-14 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+        <div className="relative mx-auto flex max-w-[77.5rem] flex-col gap-8 px-4 pt-9 pb-14 lg:flex-row lg:items-center lg:justify-between lg:px-6">
           <div>
             <span className="block h-1 w-11 rounded-full bg-brand" />
             <h2 className="mt-2 text-3xl font-extrabold">{t.cta.title}</h2>
@@ -40,15 +40,15 @@ export async function Footer({ locale }: { locale: Locale }) {
             </Link>
           </div>
           <div className="flex flex-col gap-5 sm:flex-row sm:gap-0">
-            <a href="tel:+21698619811" className="flex items-center gap-3 text-[15px] font-semibold sm:min-w-36 sm:flex-col sm:px-6">
+            <a href="tel:+21698619811" className="flex items-center gap-3 text-[0.9375rem] font-semibold sm:min-w-36 sm:flex-col sm:px-6">
               <PhoneIcon />
               <span dir="ltr">+216 {SHOP.mobile}</span>
             </a>
-            <a href={`mailto:${SHOP.email}`} className="flex items-center gap-3 text-[15px] font-semibold sm:min-w-36 sm:flex-col sm:border-s sm:border-white/60 sm:px-6">
+            <a href={`mailto:${SHOP.email}`} className="flex items-center gap-3 text-[0.9375rem] font-semibold sm:min-w-36 sm:flex-col sm:border-s sm:border-white/60 sm:px-6">
               <MailIcon className="h-7 w-7" />
               <span>{SHOP.email}</span>
             </a>
-            <a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[15px] font-semibold sm:min-w-36 sm:flex-col sm:border-s sm:border-white/60 sm:px-6">
+            <a href={SHOP.maps} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[0.9375rem] font-semibold sm:min-w-36 sm:flex-col sm:border-s sm:border-white/60 sm:px-6">
               <PinIcon />
               <span>{t.cta.location}</span>
             </a>
@@ -58,10 +58,10 @@ export async function Footer({ locale }: { locale: Locale }) {
 
       {/* ---- footer ---- */}
       <div className="bg-[#061634] text-white/90">
-        <div className="mx-auto max-w-[1240px] px-4 lg:px-6">
+        <div className="mx-auto max-w-[77.5rem] px-4 lg:px-6">
           <div className="flex flex-col items-center gap-8 py-8 lg:flex-row lg:justify-between">
             <Link href={home} aria-label="Tex Banner">
-              <Brand onDark className="h-[76px] w-auto" />
+              <Brand onDark className="h-[4.75rem] w-auto" />
             </Link>
             <nav className="flex flex-wrap justify-center gap-y-3 text-sm">
               {nav.map((l, i) => (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
 import { useCart } from "./cart/CartProvider";
@@ -16,6 +16,25 @@ export function HeaderBar({ locale, t, lang, categories }: Props) {
   const { count, ready } = useCart();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+
+  // The full menu needs a certain width, which depends on the fonts and on the visitor's text
+  // size: Firefox on Linux, for instance, applies the system text scale to text only, so the
+  // links get wider while the page does not. Instead of guessing with a breakpoint, measure:
+  // when the links do not fit on one line, fold them into the ☰ menu.
+  const navRef = useRef<HTMLElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  const [folded, setFolded] = useState(false);
+  useLayoutEffect(() => {
+    const nav = navRef.current, inner = linksRef.current;
+    if (!nav || !inner) return;
+    const check = () => setFolded(inner.scrollWidth > nav.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(nav);
+    ro.observe(inner);
+    document.fonts?.ready.then(check).catch(() => {});
+    return () => ro.disconnect();
+  }, []);
 
   const home = `/${locale}`;
   const active = {
@@ -37,23 +56,24 @@ export function HeaderBar({ locale, t, lang, categories }: Props) {
       <MailIcon />
       <span>{t.quote}</span>
       {ready && count > 0 && (
-        <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-extrabold text-white ring-2 ring-white">{count}</span>
+        <span className="absolute -end-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[0.6875rem] font-extrabold text-white ring-2 ring-white">{count}</span>
       )}
     </Link>
   );
 
   return (
     <header className="sticky top-0 z-40 bg-white">
-      <div className="mx-auto flex h-20 max-w-[1240px] items-center gap-6 px-4 lg:h-24 lg:px-6">
+      <div className="mx-auto flex h-20 max-w-[77.5rem] items-center gap-6 px-4 lg:h-24 lg:px-6">
         <Link href={home} aria-label="Tex Banner" className="shrink-0">
-          <Brand className="h-14 w-auto lg:h-[72px]" priority />
+          <Brand className="h-14 w-auto lg:h-[4.5rem]" priority />
         </Link>
 
-        <nav className="mx-auto hidden items-center gap-7 xl:flex" aria-label={t.menu}>
+        <nav ref={navRef} className={`hidden min-w-0 flex-1 justify-center xl:flex ${folded ? "invisible" : ""}`} aria-label={t.menu} inert={folded}>
+          <div ref={linksRef} className="flex w-max shrink-0 items-center gap-6 whitespace-nowrap 2xl:gap-7">
           {links.map((l) =>
             l.menu ? (
               <div key={l.href} className="group relative">
-                <Link href={l.href} className={`relative inline-flex items-center gap-1 py-2 text-[15px] font-semibold transition hover:text-brand ${l.on ? "text-brand" : "text-ink"}`}>
+                <Link href={l.href} className={`relative inline-flex items-center gap-1 py-2 text-[0.9375rem] font-semibold transition hover:text-brand ${l.on ? "text-brand" : "text-ink"}`}>
                   {l.label} <ChevronDown />
                   {l.on && <span className="absolute inset-x-0 -bottom-1 h-0.5 rounded bg-brand" />}
                 </Link>
@@ -74,27 +94,28 @@ export function HeaderBar({ locale, t, lang, categories }: Props) {
                 </div>
               </div>
             ) : (
-              <Link key={l.href} href={l.href} className={`relative py-2 text-[15px] font-semibold transition hover:text-brand ${l.on ? "text-brand" : "text-ink"}`}>
+              <Link key={l.href} href={l.href} className={`relative py-2 text-[0.9375rem] font-semibold transition hover:text-brand ${l.on ? "text-brand" : "text-ink"}`}>
                 {l.label}
                 {l.on && <span className="absolute inset-x-0 -bottom-1 h-0.5 rounded bg-brand" />}
               </Link>
             ),
           )}
+          </div>
         </nav>
 
-        <div className="ms-auto flex items-center gap-3 xl:ms-0">
+        <div className="ms-auto flex shrink-0 items-center gap-3 xl:ms-0">
           <Suspense>
             <LangSwitch locale={locale} label={lang} />
           </Suspense>
           <div className="hidden sm:block">{quote}</div>
-          <button type="button" onClick={() => setOpen((o) => !o)} className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-white xl:hidden" aria-expanded={open} aria-label={t.menu}>
+          <button type="button" onClick={() => setOpen((o) => !o)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-white ${folded ? "" : "xl:hidden"}`} aria-expanded={open} aria-label={t.menu}>
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-stone-200 bg-white px-4 pb-6 shadow-lg xl:hidden" aria-label={t.menu}>
+        <nav className={`max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-stone-200 bg-white px-4 pb-6 shadow-lg ${folded ? "" : "xl:hidden"}`} aria-label={t.menu}>
           <ul className="divide-y divide-stone-100">
             {links.map((l) => (
               <li key={l.href}>
