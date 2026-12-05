@@ -3,12 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Customizer } from "@/components/product/Customizer";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { fromPrice, getProduct } from "@/lib/catalog";
+import { getProduct } from "@/lib/catalog";
 import { getCustomFlags, getHiddenFlags } from "@/lib/emblems";
-import { QUOTE_THRESHOLD } from "@/lib/quotes";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/seo";
-import { breadcrumbJsonLd, productJsonLd } from "@/lib/structured-data";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 type P = { params: Promise<{ locale: string; slug: string }> };
 
@@ -34,16 +33,15 @@ export default async function ProductPage({ params }: P) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      <JsonLd data={productJsonLd(product, locale, fromPrice(product))} />
       <JsonLd
         data={breadcrumbJsonLd(locale, [
-          { name: t.nav.shop, path: "" },
+          { name: t.nav.home, path: "" },
           { name: locale === "ar" ? product.category.nameAr : product.category.nameFr, path: `/categorie/${product.category.slug}` },
           { name: locale === "ar" ? product.nameAr : product.nameFr, path: `/produit/${product.slug}` },
         ])}
       />
       <nav className="text-sm text-stone-500">
-        <Link href={`/${locale}`} className="hover:text-brand">{t.nav.shop}</Link> /{" "}
+        <Link href={`/${locale}#produits`} className="hover:text-brand">{t.nav.products}</Link> /{" "}
         <Link href={`/${locale}/categorie/${product.category.slug}`} className="hover:text-brand">
           {locale === "ar" ? product.category.nameAr : product.category.nameFr}
         </Link>
@@ -55,11 +53,10 @@ export default async function ProductPage({ params }: P) {
       </div>
       <Customizer
         locale={locale}
-        product={{ slug: product.slug, nameFr: product.nameFr, nameAr: product.nameAr, preview: product.preview, images: product.images, basePrice: product.basePrice, options: product.options }}
-        t={{ ...t.product, cart: t.cart.title, quoteCta: t.quote.cta, bulkHint: t.quote.bulkHint }}
+        product={{ slug: product.slug, nameFr: product.nameFr, nameAr: product.nameAr, preview: product.preview, images: product.images, options: product.options }}
+        t={t.product}
         customFlags={customFlags}
         hiddenFlags={hiddenFlags}
-        quoteThreshold={QUOTE_THRESHOLD}
       />
     </div>
   );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getCategories, getCategory } from "@/lib/catalog";
+import { getCategory } from "@/lib/catalog";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
@@ -24,34 +24,28 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function CategoryPage({ params }: P) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const [category, categories] = await Promise.all([getCategory(slug), getCategories()]);
+  const category = await getCategory(slug);
   if (!category) notFound();
   const t = getDict(locale);
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <JsonLd
         data={breadcrumbJsonLd(locale, [
-          { name: t.nav.shop, path: "" },
+          { name: t.nav.home, path: "" },
           { name: locale === "ar" ? category.nameAr : category.nameFr, path: `/categorie/${category.slug}` },
         ])}
       />
       <nav className="text-sm text-stone-500">
-        <Link href={`/${locale}`} className="hover:text-brand">{t.nav.shop}</Link> / <span className="text-ink">{locale === "ar" ? category.nameAr : category.nameFr}</span>
+        <Link href={`/${locale}#produits`} className="hover:text-brand">{t.category.back}</Link> / <span className="text-ink">{locale === "ar" ? category.nameAr : category.nameFr}</span>
       </nav>
       <h1 className="mt-3 text-4xl font-extrabold">{locale === "ar" ? category.nameAr : category.nameFr}</h1>
       <p className="mt-2 max-w-2xl text-stone-600">{locale === "ar" ? category.descAr : category.descFr}</p>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <Link key={c.id} href={`/${locale}/categorie/${c.slug}`} className={`rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${c.slug === slug ? "bg-ink text-white ring-ink" : "bg-white ring-stone-300 hover:ring-ink"}`}>
-            {locale === "ar" ? c.nameAr : c.nameFr}
-          </Link>
-        ))}
-      </div>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {category.products.map((p) => (
           <ProductCard key={p.id} product={p} locale={locale} />
         ))}
       </div>
+      {!category.products.length && <p className="mt-8 rounded-2xl bg-white p-10 text-center text-stone-500 ring-1 ring-stone-200">{t.category.empty}</p>}
     </div>
   );
 }

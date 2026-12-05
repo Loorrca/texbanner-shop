@@ -6,7 +6,6 @@ import { updateQuoteStatus } from "../../actions";
 import { flagSrc } from "@/lib/countries";
 import { GOVERNORATES } from "@/lib/governorates";
 import { getDict } from "@/lib/i18n";
-import { formatTND } from "@/lib/money";
 
 export default async function AdminQuote({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -49,10 +48,7 @@ export default async function AdminQuote({ params }: { params: Promise<{ id: str
           <ul className="divide-y divide-stone-100">
             {quote.items.map((item) => (
               <li key={item.id} className="py-4">
-                <div className="flex justify-between gap-4">
-                  <p className="text-lg font-bold">{item.productName} <span className="text-brand">× {item.quantity}</span></p>
-                  <p className="text-sm text-stone-500">{formatTND(item.unitPrice * item.quantity)}</p>
-                </div>
+                <p className="text-lg font-bold">{item.productName} <span className="text-brand">× {item.quantity}</span></p>
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   {item.selections.filter((s) => s.type !== "upload").map((s) => (
                     <div key={s.key} className="contents">
@@ -79,15 +75,11 @@ export default async function AdminQuote({ params }: { params: Promise<{ id: str
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-stone-200 pt-4 text-sm">
-            <div className="flex justify-between font-semibold">
-              <span>Total au tarif catalogue</span>
-              <span>{formatTND(quote.indicativeTotal)}</span>
-            </div>
-            <p className="mt-1 text-xs text-stone-500">
-              Montant indicatif, calculé aux prix de la boutique. Le prix du devis est à fixer par vos soins.
+          {!quote.items.length && (
+            <p className="rounded-lg bg-stone-50 px-4 py-6 text-center text-sm text-stone-500">
+              Demande libre : aucun article du catalogue sélectionné. Le besoin est décrit dans le message du client.
             </p>
-          </div>
+          )}
         </div>
 
         <aside className="space-y-4">

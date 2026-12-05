@@ -15,19 +15,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <body className="min-h-screen bg-stone-100 font-sans">
         <header className="border-b border-stone-200 bg-white text-ink">
           <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
-            <Link href="/admin" className="flex items-center gap-3 font-extrabold">
+            <Link href="/admin/quotes" className="flex items-center gap-3 font-extrabold">
               <Brand size="sm" />
               <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs text-white">Admin</span>
             </Link>
-            <nav className="flex gap-4 text-sm font-semibold text-ink/70">
-              <Link href="/admin" className="hover:text-brand">Commandes</Link>
-              <Link href="/admin/products" className="hover:text-brand">Catalogue</Link>
+            <nav className="flex flex-wrap gap-4 text-sm font-semibold text-ink/70">
               <Link href="/admin/quotes" className="inline-flex items-center gap-1.5 hover:text-brand">
                 Devis
                 {newQuotes > 0 && <span className="rounded-full bg-brand px-1.5 py-0.5 text-xs font-extrabold text-white">{newQuotes}</span>}
               </Link>
-              <Link href="/admin/emblems" className="hover:text-brand">Drapeaux & emblèmes</Link>
-              <Link href="/fr" className="hover:text-brand">Voir la boutique ↗</Link>
+              <Link href="/admin/products" className="hover:text-brand">Catalogue</Link>
+              <Link href="/admin/home" className="hover:text-brand">Page d&apos;accueil</Link>
+              <Link href="/admin/gallery" className="hover:text-brand">Galerie</Link>
+              <Link href="/admin/emblems" className="hover:text-brand">Drapeaux &amp; emblèmes</Link>
+              <Link href="/fr" className="hover:text-brand">Voir le site ↗</Link>
             </nav>
           </div>
         </header>

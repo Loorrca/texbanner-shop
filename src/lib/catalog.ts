@@ -24,12 +24,3 @@ export async function getProduct(slug: string) {
     with: { category: true },
   });
 }
-
-/** Lowest possible price: base + the cheapest choice of each select. */
-export function fromPrice(p: schema.Product) {
-  let price = p.basePrice;
-  for (const o of p.options) {
-    if (o.type === "select" && !o.showIf) price += Math.min(...o.choices.map((c) => c.priceDelta));
-  }
-  return price;
-}

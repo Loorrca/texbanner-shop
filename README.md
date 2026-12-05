@@ -1,38 +1,34 @@
 # Tex Banner — e-shop
 
-Online shop for **Sté Tex Banner** (Bab Saadoune, Tunis): flags, garlands, banners, oriflammes, pennants, frames, LED decorations and trophies, with per-product customisation and online payment through **Konnect**.
+Online shop for **Sté Tex Banner** (Bab Saadoune, Tunis): flags, garlands, banners, oriflammes, pennants, frames, LED decorations and trophies, with per-product customisation. There is **no online payment and no public price**: customers build a quote request (« Demander un devis ») and the shop answers with its price.
 
 - **Stack:** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · zod
 - **Languages:** French and Arabic (full RTL), under `/fr` and `/ar`
-- **Payment:** Konnect (bank card, e-Dinar, wallet), in TND
+- **Sales model:** quote requests only — no prices shown, no online payment
 
 ## Features
 
 | Area | What it does |
 |---|---|
 | Catalog | 8 categories and 20 products based on the printed catalog (`src/db/seed.ts`) |
-| Customiser | Every option is data-driven: choices with price deltas, **country picker (249 flags)**, free text, logo upload, conditional options (e.g. the second country only for double table flags) |
+| Customiser | Every option is data-driven: choice lists, **country picker (249 flags)**, free text, logo upload, conditional options (e.g. the second country only for double table flags) |
 | Live previews | Flags, garlands, banners, oriflammes, pennants and beach flags are **drawn in SVG** from the selected country flag, the uploaded logo and the typed text (`src/components/ProductPreview.tsx`), so no photo is needed per country |
 | Photos | Catalog photos cropped, denoised and colour-corrected (`public/images/catalog`) |
-| Cart | Stored in localStorage and **re-priced by the server** (`/api/cart/quote`) |
-| Checkout | Tunisian address form (24 governorates, phone validation) → order created → redirect to Konnect |
-| Payment confirmation | Konnect webhook + return page, both verified against the Konnect API (amount, currency, order number), idempotent |
-| Order page | Private URL with a random token; auto-refreshes while payment is pending; retry-payment button |
-| Devis | « Demander un devis » on any product and on the cart, for bulk orders priced case by case. The request carries the exact specification, is re-validated server-side, and lands in `/admin/quotes` with an optional email notification |
-| Admin `/admin` | Orders by status, production details (flags, texts, logo downloads), status updates |
-| Catalogue admin | Category tabs with **+ Catégorie** / **+ Nouveau produit**, photo upload (auto-resized WebP), bilingual texts, prices, **options editor** (choice lists, flag picker, free text, customer logo, conditional options), drawn-preview picker, duplicate / hide / delete |
+| Home page | Built from the brand mockup: hero, strengths, about (with a map pinned on Tunis), **Nos produits** = the categories as cards, manufacturing process, contact band. Three photos are editable in `/admin/home`; the original design's photos are used until replaced |
+| Quote request | « Ajouter à ma demande de devis » collects configured articles in the browser (localStorage); `/devis` lists them (quantities editable) with the contact form. A request can also be **free text with no article**. Every line is re-validated server-side against the catalogue (`/api/cart/resolve`, `src/lib/cart.ts`) |
+| Devis admin `/admin` | Opens on `/admin/quotes`: requests by status, full specification (flags, texts, customer files to download), message, reply by e-mail, optional e-mail notification |
+| Gallery | `/galerie`, photos uploaded, captioned (FR/AR) and ordered in `/admin/gallery` |
+| Catalogue admin | Category tabs with **+ Catégorie** / **+ Nouveau produit**, photo upload (auto-resized WebP), bilingual texts, **options editor** (choice lists, flag picker, free text, customer logo, conditional options), drawn-preview picker, duplicate / hide / delete |
 | Flags & emblems | 249 countries + UN, EU, Arab League, ASEAN, England, Scotland… built in; extra emblems can be added in `/admin/emblems`, and any flag can be taken out of the picker there (**Drapeaux masqués**) — hidden codes are refused server-side too, and a flag that is a product's default cannot be hidden |
 
 ## ⚠️ Before going live
 
-1. **Prices are placeholders.** Every price in the seed is an estimate. Confirm them with the shop and edit them in `/admin/products`.
-   Only add logos of brands, clubs, leagues or protected emblems (NATO, UNESCO, UNICEF…) with the rights holder's permission. Customers who supply their own logo use the product's « Logo du client » option.
-2. **Konnect account:** create the account, test in the sandbox, then set `KONNECT_ENV=production` with the production API key and wallet ID.
-3. `APP_URL` must be the public **HTTPS** URL, because Konnect calls `APP_URL/api/konnect/webhook`.
-4. Set a strong `ADMIN_PASSWORD`, and serve the site only over HTTPS (Basic auth sends credentials on every request).
+1. Only add logos of brands, clubs, leagues or protected emblems (NATO, UNESCO, UNICEF…) with the rights holder's permission. Customers who supply their own logo use the product's « Logo du client » option.
+2. `APP_URL` must be the public **HTTPS** URL (sitemap, links in notification e-mails).
+3. Set a strong `ADMIN_PASSWORD`, and serve the site only over HTTPS (Basic auth sends credentials on every request).
    Next.js expands `$NAME` inside env values (even from the real environment): write a literal `$` as `\$`, or avoid `$`.
-5. Check shipping costs (`SHIPPING_FLAT_MILLIMES`, `FREE_SHIPPING_FROM_MILLIMES`) and the product texts.
-6. Replace the catalog photos with real photo-shoot pictures when possible: the current ones are scans of the printed brochure.
+4. Replace the home page photos (`/admin/home`) and the catalog photos with real photo-shoot pictures: the defaults come from the design mockup and the printed brochure.
+5. Configure SMTP (see *Quote requests*) so a new request is not missed.
 
 ## Run locally
 
@@ -41,14 +37,14 @@ cp .env.example .env            # fill in the values
 npm install
 # PostgreSQL 16 running locally, then:
 npm run db:migrate              # applies ./drizzle SQL migrations
-npm run db:seed                 # loads the catalog (SEED_OVERWRITE=1 resets product prices)
+npm run db:seed                 # loads the catalog
 npm run dev                     # http://localhost:3000
 ```
 
 ## Run with Docker (development machine)
 
 ```bash
-cp .env.example .env            # fill in Konnect, ADMIN_PASSWORD, APP_URL
+cp .env.example .env            # fill in ADMIN_PASSWORD, APP_URL
 docker compose up -d --build    # db + app on :3000
 ```
 
@@ -103,7 +99,7 @@ The shop is then on `http://<pi-address>:3000`, the back office on `/admin`. Con
 
 ## Publishing with Cloudflare Tunnel (HTTPS, no open ports)
 
-Konnect confirms payments by calling `APP_URL/api/konnect/webhook`, so the shop needs a public HTTPS address. A Cloudflare Tunnel provides one for free: the Pi opens an outgoing connection to Cloudflare, and no router port is opened.
+The shop needs a public HTTPS address. A Cloudflare Tunnel provides one for free: the Pi opens an outgoing connection to Cloudflare, and no router port is opened.
 
 **1. Domain on Cloudflare** — create a free account, *Add a site*, enter the domain. Copy the two nameservers it gives you into the registrar (GoDaddy → Domain → DNS → Nameservers → custom). Check the DNS records Cloudflare imported, in particular MX records if the company receives email on the domain. Activation usually takes under an hour.
 
@@ -146,8 +142,7 @@ It flips `MAINTENANCE` in `.env` and recreates the app container (about ten seco
 
 - `http://<pi-address>:3000` works normally, which is how you preview your changes;
 - `/admin` stays reachable, from the local network and from the internet;
-- order pages (`/fr/commande/…`) stay open, so a customer in the middle of a payment still sees their order;
-- `/api/…` is untouched, so Konnect webhooks keep confirming payments;
+- `/api/…` is untouched;
 - 503 + `Retry-After` tells search engines to come back later instead of de-indexing the shop.
 
 Cutting the site off completely is still possible — `docker compose -f docker-compose.pi.yml stop cloudflared` — but visitors then get a raw Cloudflare error page instead.
@@ -156,19 +151,20 @@ Cutting the site off completely is still possible — `docker compose -f docker-
 
 ## Quote requests (devis)
 
-The shop prices a line as unit price × quantity, with no volume discount — so bulk buyers are steered to a quote instead. Above `QUOTE_THRESHOLD_QTY` (20 by default) the « Demander un devis » button becomes the main action on the product page and in the cart, with a note about degressive pricing; buying directly always stays possible.
+The shop shows no price and takes no payment online. On a product page the customer configures the article (country, size, finish, text, logo…) and either **« Demander un devis »** (adds it and opens the request) or **« Ajouter à ma demande de devis »** (keeps browsing; the header button shows the count). `/devis` lists the selected articles — quantities editable, lines removable — next to the contact form. With nothing selected the request is still accepted, as long as the message describes the need (≥ 10 characters).
 
-A request is created from the current cart, so it carries the exact specification (country, size, finish, uploaded logo). The lines are re-priced server-side exactly as for an order, which both rejects impossible options and gives the shop an indicative catalogue total to quote against. Requests appear in **`/admin/quotes`**, with a counter on the nav so a new one is noticed, the customer's files to download, and a status (Nouvelle / Répondu / Acceptée / Close).
+On submit every line is re-checked against the catalogue (`src/lib/cart.ts`): an article that was hidden, or an option or flag the admin no longer allows, is refused and pointed out to the customer. Requests appear in **`/admin/quotes`** (the back office opens there), with a counter on the nav so a new one is noticed, the customer's files to download, and a status (Nouvelle / Répondu / Acceptée / Close). The customer gets a private confirmation page (`/fr/devis/<token>`).
+
+The old cart and order addresses (`/fr/panier`, `/fr/commande/…`) redirect to `/fr/devis`. The `orders` tables are kept in the database, untouched, for history; the price columns of products and options are kept too but are no longer shown or edited.
 
 **Email notification** is optional. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` and `QUOTE_NOTIFY_EMAIL`; for Gmail, use an *app password* (Google account → 2-step verification → App passwords), never the account password. The mail is sent with `Reply-To` set to the customer, so replying to the notification answers them directly. Leave `SMTP_HOST` empty to disable mail: requests are still saved and visible in the back office. Mail is fire-and-forget — a dead mail server logs an error and never loses a quote or shows the customer a failure.
 
 ## Search engines
 
-- `/sitemap.xml` is generated from the database: home, categories and products, in both languages, each with its `hreflang` alternates. `/robots.txt` points at it and excludes the back office, the API and the cart / order / quote pages.
+- `/sitemap.xml` is generated from the database: home, gallery, categories and products, in both languages, each with its `hreflang` alternates. `/robots.txt` points at it and excludes the back office, the API and the quote pages.
 - Both are **rendered per request**. They must not be static: the image is built in CI without `APP_URL`, so a static `robots.txt` would ship pointing at `http://localhost:3000`.
 - Every indexable page declares its own `canonical` and its `fr` / `ar` / `x-default` alternates (`src/lib/seo.ts`). Do not put `alternates` back in `src/app/[locale]/layout.tsx`: Next.js applies layout metadata to every page below it, which made each product page claim the home page as its translation.
-- Structured data (`src/lib/structured-data.ts`): `Store` on the home page, `Product` with an offer on product pages, `BreadcrumbList` on category and product pages.
-- **`Product` markup publishes the price to Google.** While the catalogue still holds placeholder prices, search results can show them. Fix the prices before inviting anyone to the site.
+- Structured data (`src/lib/structured-data.ts`): `Store` on the home page, `BreadcrumbList` on category and product pages. There is no `Product` markup: without a price Google does not accept it.
 - `SHOP.hours` in `src/lib/config.ts` is empty on purpose. Fill it in schema.org form (`["Mo-Fr 08:30-17:30", "Sa 08:30-13:00"]`) once confirmed; wrong opening hours are worse than none.
 - Off-site, what matters most for a local shop is a **Google Business Profile**, then Search Console (verify the domain with a Cloudflare DNS TXT record and submit the sitemap).
 
@@ -182,30 +178,17 @@ Edit `src/db/schema.ts`, then run `npm run db:generate` (creates a new SQL file 
 
 ## Adding or changing products
 
-Everything is done in **`/admin/products`**: categories, products, photos, options and prices. `src/db/seed.ts` is only used to load the initial catalogue on a new installation.
+Everything is done in **`/admin/products`**: categories (with the photo used on the home page card), products, photos and options. Home page photos are in `/admin/home`, the gallery in `/admin/gallery`. `src/db/seed.ts` is only used to load the initial catalogue on a new installation.
 
 - Options are validated by `src/lib/options.ts` (zod) on every save, so a badly filled form cannot break a product page.
 - The drawn previews read options by their **technical key** (tick « Réglages avancés »): e.g. `country`, `text`, `logo`, `color`. The list per preview is in `src/lib/preview-kinds.ts`.
 - A product that already appears in orders is hidden instead of deleted, so order history stays intact.
 
-## Payment flow
-
-```
-Browser ──POST /api/checkout──▶ server re-prices cart, stores order (PENDING_PAYMENT)
-        ◀── payUrl ─────────── server calls Konnect POST /payments/init-payment (amount in millimes)
-Browser ──▶ Konnect gateway ──▶ successUrl /fr/commande/<token>?result=success
-Konnect ──GET /api/konnect/webhook?payment_ref=…──▶ server GET /payments/:ref
-                                                     status=completed & amount & orderId match → PAID
-```
-
-Konnect webhooks are not signed, so the server never trusts the query string: it always reads the payment back from the Konnect API.
-
 ## Security notes
 
-- Prices are always recomputed on the server. The browser only sends product slugs, option values and quantities.
+- Quote lines are always re-validated on the server. The browser only sends product slugs, option values and quantities.
 - Uploads: 10 MB max, type detected from the file's magic bytes (PNG, JPG, WEBP, SVG, PDF), random file names, stored outside `public/`. They can only be downloaded from the admin, as attachments with `CSP: sandbox`.
-- An upload can be attached to one order only.
-- Unguessable order URLs (192-bit token). Rate limits on upload, checkout and payment retry (in-memory, single instance).
+- Unguessable quote confirmation URLs (192-bit token). Rate limits on upload and quote requests (in-memory, single instance).
 - `/admin` pages and file downloads are protected by Basic auth in `src/middleware.ts`. Server actions can be called from any URL, so each admin action also re-checks the credentials (`src/lib/require-admin.ts`).
 - Admin image uploads are decoded and re-encoded with sharp (metadata stripped, SVG rasterised to PNG) before being served from `/media`.
 - Security headers are set in `next.config.ts`.
@@ -213,15 +196,16 @@ Konnect webhooks are not signed, so the server never trusts the query string: it
 ## Project layout
 
 ```
-src/app/[locale]/        storefront pages (home, category, product, cart, checkout, order)
+src/app/[locale]/        storefront pages (home, category, product, quote request, gallery)
 src/app/admin/           back office
-src/app/api/             uploads, quote, checkout, konnect webhook, payment retry
-src/components/          UI, ProductPreview (SVG scenes), customiser, cart
+src/app/api/             uploads (+ customer preview), cart re-validation, quote requests
+src/components/          UI, header/footer, home sections, ProductPreview (SVG scenes), customiser, quote form
 src/db/                  drizzle schema, client, migrate script, catalog seed
 deploy/                  Raspberry Pi compose file, update / backup / maintenance scripts
 .github/workflows/       ARM64 image build and publish to ghcr.io
-src/lib/                 i18n, options/pricing, konnect client, payments sync, config
+src/lib/                 i18n, options, cart re-validation, quotes, home photos & gallery (site.ts), config
 drizzle/                 SQL migrations
 public/flags/            249 country flags + organisations/regions (flag-icons, MIT)
 public/images/catalog/   processed catalog photos
+public/images/home/      default home page photos (from the design mockup)
 ```

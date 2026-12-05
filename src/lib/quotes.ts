@@ -2,17 +2,16 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { newAccessToken } from "./checkout";
-import { priceCart, type CartItemsSchema } from "./pricing";
+import { resolveCart, type CartItemsSchema } from "./cart";
 import type { z } from "zod";
-
-/** Quantity from which the shop suggests a quote rather than a direct order. */
-export const QUOTE_THRESHOLD = Math.max(1, Number(process.env.QUOTE_THRESHOLD_QTY ?? 20) || 20);
 
 export function newQuoteNumber() {
   const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
   return "DV-" + Array.from(randomBytes(8), (b) => alphabet[b % alphabet.length]).join("");
 }
+
+/** Secret in the customer's quote URL: unguessable, so nobody can read someone else's request. */
+export const newAccessToken = () => randomBytes(24).toString("base64url");
 
 export type QuoteCustomer = {
   firstName: string;
@@ -27,47 +26,40 @@ export type QuoteCustomer = {
 };
 
 /**
- * Creates a quote request from cart lines. The lines are re-resolved server-side exactly as
- * for an order, so a quote can never carry an option or a flag the catalogue does not allow;
- * the price stored is only indicative, since the whole point is that the shop quotes its own.
+ * Creates a quote request. The selected articles are re-checked against the catalogue, so a
+ * request can never carry an option or a flag the admin does not allow. A request may also have
+ * no article at all — just the customer's message — when they need something not in the catalogue.
  */
 export async function createQuote(
   items: z.infer<typeof CartItemsSchema>,
   locale: string,
   customer: QuoteCustomer,
 ): Promise<{ ok: true; quote: schema.Quote; items: schema.QuoteItem[] } | { ok: false; invalid: number[] }> {
-  const priced = await priceCart(items, locale);
-  if (priced.invalid.length || !priced.lines.length) return { ok: false, invalid: priced.invalid };
+  const { lines, invalid } = await resolveCart(items, locale);
+  if (invalid.length) return { ok: false, invalid };
 
   const created = await db.transaction(async (tx) => {
     const [q] = await tx
       .insert(schema.quotes)
-      .values({
-        ...customer,
-        number: newQuoteNumber(),
-        accessToken: newAccessToken(),
-        locale,
-        indicativeTotal: priced.subtotal,
-      })
+      .values({ ...customer, number: newQuoteNumber(), accessToken: newAccessToken(), locale })
       .returning();
 
-    const items: schema.QuoteItem[] = [];
-    for (const line of priced.lines) {
+    const saved: schema.QuoteItem[] = [];
+    for (const line of lines) {
       const [item] = await tx
         .insert(schema.quoteItems)
         .values({
           quoteId: q.id,
           productId: line.productId,
           productName: line.name,
-          unitPrice: line.unitPrice,
+          unitPrice: 0, // column kept from the priced shop; quotes carry no price
           quantity: line.quantity,
           selections: line.resolved,
         })
         .returning();
-      items.push(item);
+      saved.push(item);
 
-      // Link the customer's files so the shop can download them. Unlike an order this claim is
-      // not exclusive: the same file may still be used if the customer later orders directly.
+      // Link the customer's files so the shop can download them from the back office.
       if (line.uploadIds.length) {
         await tx
           .update(schema.uploads)
@@ -75,7 +67,7 @@ export async function createQuote(
           .where(and(inArray(schema.uploads.id, [...new Set(line.uploadIds)]), isNull(schema.uploads.quoteItemId)));
       }
     }
-    return { quote: q, items };
+    return { quote: q, items: saved };
   });
 
   return { ok: true, ...created };

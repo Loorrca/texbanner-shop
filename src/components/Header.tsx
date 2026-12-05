@@ -1,41 +1,17 @@
-import Link from "next/link";
-import { Suspense } from "react";
-import { Brand } from "./Brand";
-import { CartButton } from "./cart/CartButton";
-import { LangSwitch } from "./LangSwitch";
-import { getDict, type Locale } from "@/lib/i18n";
 import { getCategories } from "@/lib/catalog";
+import { getDict, type Locale } from "@/lib/i18n";
+import { HeaderBar } from "./HeaderBar";
 
+/** Site header: loads the categories for the "Nos produits" menu, the bar itself is interactive. */
 export async function Header({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const categories = await getCategories();
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white text-ink shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5">
-        <Link href={`/${locale}`} aria-label="Tex Banner">
-          <Brand size="sm" priority />
-        </Link>
-        <nav className="ms-6 hidden items-center gap-5 text-sm font-semibold text-ink/80 lg:flex">
-          {categories.slice(0, 6).map((c) => (
-            <Link key={c.id} href={`/${locale}/categorie/${c.slug}`} className="transition hover:text-brand">
-              {locale === "ar" ? c.nameAr : c.nameFr}
-            </Link>
-          ))}
-        </nav>
-        <div className="ms-auto flex items-center gap-2">
-          <Suspense>
-            <LangSwitch locale={locale} label={t.lang} />
-          </Suspense>
-          <CartButton locale={locale} label={t.nav.cart} />
-        </div>
-      </div>
-      <nav className="flex gap-4 overflow-x-auto border-t border-stone-200 px-4 py-2 text-sm font-semibold text-ink/80 lg:hidden">
-        {categories.map((c) => (
-          <Link key={c.id} href={`/${locale}/categorie/${c.slug}`} className="shrink-0 hover:text-brand">
-            {locale === "ar" ? c.nameAr : c.nameFr}
-          </Link>
-        ))}
-      </nav>
-    </header>
+    <HeaderBar
+      locale={locale}
+      t={t.nav}
+      lang={t.lang}
+      categories={categories.map((c) => ({ slug: c.slug, name: locale === "ar" ? c.nameAr : c.nameFr }))}
+    />
   );
 }

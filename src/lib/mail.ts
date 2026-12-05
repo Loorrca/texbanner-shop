@@ -2,7 +2,6 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { SHOP, appUrl } from "./config";
 import { GOVERNORATES } from "./governorates";
-import { formatTND } from "./money";
 import type { schema } from "@/db";
 
 /**
@@ -56,7 +55,7 @@ const govLabel = (code: string) => (code ? (GOVERNORATES.find((g) => g.code === 
 
 const line = (i: schema.QuoteItem) =>
   [
-    `• ${i.quantity} × ${i.productName} (indicatif ${formatTND(i.unitPrice, "fr")} l'unité)`,
+    `• ${i.quantity} × ${i.productName}`,
     ...i.selections.filter((s) => s.type !== "upload").map((s) => `    ${s.label} : ${s.valueLabel}`),
     ...i.selections.filter((s) => s.type === "upload").map((s) => `    ${s.label} : fichier joint (voir le back-office)`),
   ].join("\n");
@@ -73,11 +72,8 @@ export function notifyNewQuote(quote: schema.Quote, items: schema.QuoteItem[]) {
     quote.governorate || quote.city ? `Livraison : ${[quote.city, govLabel(quote.governorate)].filter(Boolean).join(", ")}` : null,
     quote.deadline ? `Délai     : ${quote.deadline}` : null,
     "",
-    "Articles :",
-    items.map(line).join("\n"),
-    "",
-    `Total indicatif au tarif catalogue : ${formatTND(quote.indicativeTotal, "fr")}`,
-    "(indicatif seulement — c'est à vous de fixer le prix du devis)",
+    items.length ? "Articles :" : "Demande libre (aucun article du catalogue sélectionné)",
+    items.length ? items.map(line).join("\n") : null,
     quote.message ? `\nMessage du client :\n${quote.message}` : "",
     "",
     `Fiche complète : ${appUrl()}/admin/quotes`,

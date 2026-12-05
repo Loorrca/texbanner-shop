@@ -6,7 +6,7 @@ import { appUrl } from "@/lib/config";
  * placeholder of its own, which mentions no sitemap.
  *
  * The disallowed paths are private rather than secret: the back office is behind Basic auth
- * and order and quote pages need an unguessable token. Listing them only keeps crawlers from
+ * and quote pages need an unguessable token. Listing them only keeps crawlers from
  * wasting their budget on pages that can never be indexed.
  */
 // Must be built per request: the image is built in CI, where APP_URL is not set, so a
@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/", "/media/", "/fr/panier", "/ar/panier", "/fr/commande", "/ar/commande", "/fr/devis", "/ar/devis"],
+      disallow: ["/admin", "/api/", "/media/", "/fr/devis", "/ar/devis"],
     },
     sitemap: `${appUrl()}/sitemap.xml`,
     host: appUrl(),

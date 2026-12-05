@@ -13,14 +13,26 @@ import white from "../../public/images/logo-texbanner-header-white.webp";
  * `onDark` is the version for the navy footer: BANNER turns white, the banner mark keeps its navy
  * (a shade lighter, with a thin light outline so it stands off the background), the red is unchanged.
  */
-export function Brand({ size = "md", onDark = false, priority = false }: { size?: "sm" | "md" | "lg"; onDark?: boolean; priority?: boolean }) {
-  const height = { sm: 44, md: 56, lg: 88 }[size];
+export function Brand({
+  size = "md",
+  onDark = false,
+  priority = false,
+  className,
+}: {
+  size?: "sm" | "md" | "lg" | "xl";
+  onDark?: boolean;
+  priority?: boolean;
+  /** Responsive height as utility classes (e.g. "h-14 lg:h-[72px] w-auto"); replaces `size`. */
+  className?: string;
+}) {
+  const height = { sm: 44, md: 56, lg: 88, xl: 72 }[size];
   return (
     <Image
       src={onDark ? white : colour}
       alt="Tex Banner — تاكس بانر"
       height={height}
-      style={{ width: "auto", height }}
+      style={className ? undefined : { width: "auto", height }}
+      className={className}
       priority={priority}
     />
   );

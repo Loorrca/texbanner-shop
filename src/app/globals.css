@@ -1,13 +1,15 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/cairo";
 
 @theme {
-  --font-sans: "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Inter for Latin text; Arabic characters, which Inter does not have, fall through to Cairo. */
+  --font-sans: "Inter Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
   /* Tex Banner identity: the red and navy of the logo. Ink is the navy, used for text and dark areas. */
   --color-brand: #d20a14;
   --color-brand-dark: #a8080f;
   --color-ink: #0c1d40;
-  --color-paper: #faf7f2;
+  --color-paper: #f8f9fc;
 }
 
 html {
@@ -27,10 +29,32 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-bold text-white shadow-[0_6px_18px_rgba(210,10,20,.28)] transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none;
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-current px-6 py-3 font-bold transition hover:bg-white/10;
+  }
+}
+
+/* Home banner: navy on the text side, lighter towards the photo. */
+.hero {
+  background: linear-gradient(100deg, #0b2456 0%, #0d2a63 38%, #163a80 70%, #2c64b8 100%);
+}
+[dir="rtl"] .hero {
+  background: linear-gradient(260deg, #0b2456 0%, #0d2a63 38%, #163a80 70%, #2c64b8 100%);
+}
+/* Melts the edge of the photo into the navy, on the side of the text. */
+.hero-fade {
+  background: linear-gradient(90deg, #0e2c66 0%, rgba(14, 44, 102, 0.75) 3%, rgba(14, 44, 102, 0.3) 7%, rgba(14, 44, 102, 0) 13%);
+}
+[dir="rtl"] .hero-fade {
+  background: linear-gradient(270deg, #0e2c66 0%, rgba(14, 44, 102, 0.75) 3%, rgba(14, 44, 102, 0.3) 7%, rgba(14, 44, 102, 0) 13%);
+}
+@media (max-width: 1023px) {
+  /* Small screens: photo on top, text below; fade the photo into the navy underneath. */
+  .hero-fade,
+  [dir="rtl"] .hero-fade {
+    background: linear-gradient(0deg, #0b2456 0%, rgba(11, 36, 86, 0) 35%);
   }
 }

@@ -2,10 +2,14 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { shippingFor, SHOP } from "./config";
+import { SHOP } from "./config";
 import { getCustomFlags, getHiddenFlags } from "./emblems";
 import { resolveSelections, SelectionError, type ResolvedSelection } from "./options";
 
+/**
+ * The customer's quote selection ("ma demande de devis"), as sent by the browser.
+ * Empty is allowed: a quote request can also be a plain message.
+ */
 export const CartItemsSchema = z
   .array(
     z.object({
@@ -14,46 +18,45 @@ export const CartItemsSchema = z
       selections: z.record(z.string().max(100), z.string().max(500)),
     }),
   )
-  .min(1)
   .max(50);
 
-export type PricedLine = {
+export type ResolvedLine = {
   index: number;
   productId: string;
   slug: string;
   name: string;
-  unitPrice: number;
   quantity: number;
-  lineTotal: number;
   resolved: ResolvedSelection[];
   uploadIds: string[];
 };
 
-export type Quote = { lines: PricedLine[]; invalid: number[]; subtotal: number; shipping: number; total: number };
-
-/** Authoritative pricing from the database. Never trust prices sent by the browser. */
-export async function priceCart(items: z.infer<typeof CartItemsSchema>, locale: string): Promise<Quote> {
+/**
+ * Re-checks every line against the catalogue in the database: the article still exists and is
+ * active, every option and flag is one the admin allows. Lines that no longer pass are returned
+ * in `invalid` (by index) so the customer can remove them. There are no prices: the shop quotes.
+ */
+export async function resolveCart(items: z.infer<typeof CartItemsSchema>, locale: string) {
   const slugs = [...new Set(items.map((i) => i.slug))];
-  const products = await db.query.products.findMany({ where: and(inArray(schema.products.slug, slugs), eq(schema.products.active, true)) });
+  const products = slugs.length
+    ? await db.query.products.findMany({ where: and(inArray(schema.products.slug, slugs), eq(schema.products.active, true)) })
+    : [];
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const [customFlags, hiddenFlags] = await Promise.all([getCustomFlags(), getHiddenFlags()]);
 
-  const lines: PricedLine[] = [];
+  const lines: ResolvedLine[] = [];
   const invalid: number[] = [];
   items.forEach((item, index) => {
     const p = bySlug.get(item.slug);
     if (!p) return invalid.push(index);
     try {
-      const { unitPrice, resolved } = resolveSelections(p.basePrice, p.options, item.selections, locale, customFlags, hiddenFlags);
-      if (unitPrice < 0) throw new SelectionError("negative price");
+      // The price fields left in the catalogue data are ignored: only the selections matter.
+      const { resolved } = resolveSelections(0, p.options, item.selections, locale, customFlags, hiddenFlags);
       lines.push({
         index,
         productId: p.id,
         slug: p.slug,
         name: locale === "ar" ? p.nameAr : p.nameFr,
-        unitPrice,
         quantity: item.quantity,
-        lineTotal: unitPrice * item.quantity,
         resolved,
         uploadIds: resolved.filter((r) => r.type === "upload").map((r) => r.value),
       });
@@ -62,8 +65,5 @@ export async function priceCart(items: z.infer<typeof CartItemsSchema>, locale: 
       else throw e;
     }
   });
-
-  const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0);
-  const shipping = lines.length ? shippingFor(subtotal) : 0;
-  return { lines, invalid, subtotal, shipping, total: subtotal + shipping };
+  return { lines, invalid };
 }

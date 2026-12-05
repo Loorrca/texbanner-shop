@@ -6,33 +6,29 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ProductPreview } from "@/components/ProductPreview";
 import { useCart } from "@/components/cart/CartProvider";
-import { formatTND } from "@/lib/money";
 import { defaultSelections, isVisible, label, resolveSelections, type ProductOption, type Selections } from "@/lib/options";
 import type { CustomFlag } from "@/lib/countries";
 import { CountryPicker } from "./CountryPicker";
 import { UploadField, type UploadedFile } from "./UploadField";
 
 type Strings = {
-  addToCart: string; added: string; quantity: string; unitPrice: string; total: string; preview: string; photos: string;
-  uploadHint: string; uploading: string; uploaded: string; remove: string; searchCountry: string; previewNote: string;
-  missing: string; uploadError: string; cart: string; material: string;
-  quoteCta: string; bulkHint: string;
+  addToQuote: string; added: string; viewQuote: string; requestNow: string; quantity: string; noPrice: string;
+  preview: string; photos: string; uploadHint: string; uploading: string; uploaded: string; remove: string;
+  searchCountry: string; previewNote: string; missing: string; uploadError: string; material: string;
 };
 
 type Props = {
   locale: string;
-  product: { slug: string; nameFr: string; nameAr: string; preview: string | null; images: string[]; basePrice: number; options: ProductOption[] };
+  product: { slug: string; nameFr: string; nameAr: string; preview: string | null; images: string[]; options: ProductOption[] };
   t: Strings;
   customFlags?: CustomFlag[];
   hiddenFlags?: string[];
-  /** Quantity from which a quote is suggested instead of a direct order */
-  quoteThreshold?: number;
 };
 
 /** next/image can optimise neither a blob: URL nor our upload route; those need a plain <img>. */
 const isLocal = (src: string) => src.startsWith("blob:") || src.startsWith("/api/");
 
-export function Customizer({ locale, product, t, customFlags = [], hiddenFlags = [], quoteThreshold = 20 }: Props) {
+export function Customizer({ locale, product, t, customFlags = [], hiddenFlags = [] }: Props) {
   const { add } = useCart();
   const router = useRouter();
   const [selections, setSelections] = useState<Selections>(() => defaultSelections(product.options));
@@ -55,16 +51,6 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
     return s;
   }, [selections, files]);
 
-  const { unitPrice } = useMemo(() => {
-    try {
-      // Pricing ignores "required" here: we only want the running price while the form is incomplete.
-      const lenient = product.options.map((o) => ("required" in o ? { ...o, required: false } : o)) as ProductOption[];
-      return resolveSelections(product.basePrice, lenient, selectionsWithUploads, locale, customFlags, hiddenFlags);
-    } catch {
-      return { unitPrice: product.basePrice };
-    }
-  }, [product, selectionsWithUploads, locale, customFlags, hiddenFlags]);
-
   // The artwork the customer just uploaded, twice over: the blob is instant and free on this page,
   // the /api/ URL is what the cart and the order page can still resolve tomorrow.
   const uploaded = Object.values(files).find((f) => f?.localUrl) ?? null;
@@ -81,11 +67,10 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
   const mainPhoto = photo ?? logoUrl ?? choiceImage ?? product.images[0];
   // What the cart keeps: never the blob, which would be a broken image after a reload.
   const cartImage = (photo && !isLocal(photo) ? photo : choiceImage ?? product.images[0]) ?? null;
-  const bulk = quantity >= quoteThreshold;
 
   function addToCart(): boolean {
     try {
-      resolveSelections(product.basePrice, product.options, selectionsWithUploads, locale, customFlags, hiddenFlags);
+      resolveSelections(0, product.options, selectionsWithUploads, locale, customFlags, hiddenFlags);
     } catch {
       const first = product.options.find(
         (o) => isVisible(o, product.options, selections) && "required" in o && o.required && !selectionsWithUploads[o.key]?.trim(),
@@ -105,7 +90,6 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
       preview: product.preview,
       image: cartImage,
       uploadImage,
-      unitPrice,
       quantity,
       selections: visibleSelections,
       uploadNames: Object.fromEntries(Object.values(files).filter((f): f is UploadedFile => !!f).map((f) => [f.id, f.name])),
@@ -114,7 +98,7 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
     return true;
   }
 
-  /** The quote page works from the cart, so the configuration is added first, then we go there. */
+  /** Adds this configuration to the request, then goes straight to the quote form. */
   function requestQuote() {
     if (addToCart()) router.push(`/${locale}/devis`);
   }
@@ -179,7 +163,6 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
                         <button key={c.value} type="button" role="radio" aria-checked={on} onClick={() => { set(o.key, c.value); setPhoto(null); }} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${on ? "border-brand bg-brand/5 text-brand ring-1 ring-brand" : "border-stone-300 bg-white hover:border-stone-500"}`}>
                           {c.swatch && <span className="h-4 w-4 rounded-full ring-1 ring-black/15" style={{ background: c.swatch }} />}
                           {label(c, locale)}
-                          {c.priceDelta !== 0 && <span className="text-xs font-normal text-stone-500" dir="ltr">{c.priceDelta > 0 ? "+" : "−"}{formatTND(Math.abs(c.priceDelta), locale)}</span>}
                         </button>
                       );
                     })}
@@ -211,27 +194,17 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
               <button type="button" onClick={() => setQuantity((q) => Math.min(500, q + 1))} className="h-10 w-10 text-lg font-bold" aria-label="+">+</button>
             </div>
           </div>
-          <div className="mt-4 flex items-end justify-between border-t border-stone-100 pt-4">
-            <div className="text-sm text-stone-500">
-              {t.unitPrice}: <span className="font-semibold text-ink">{formatTND(unitPrice, locale)}</span>
-            </div>
-            <div className="text-end">
-              <div className="text-xs text-stone-500">{t.total}</div>
-              <div className="text-2xl font-extrabold">{formatTND(unitPrice * quantity, locale)}</div>
-            </div>
-          </div>
-          {bulk && <p className="mt-4 rounded-lg bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand-dark">{t.bulkHint}</p>}
-          {/* Above the threshold the quote becomes the main action, but buying directly stays possible. */}
-          <div className={`mt-5 flex flex-col gap-2 ${bulk ? "flex-col-reverse" : ""}`}>
-            <button type="button" onClick={addToCart} className={`${bulk ? "btn-ghost" : "btn-primary"} w-full text-lg`}>
-              {added ? t.added : t.addToCart}
+          <p className="mt-4 border-t border-stone-100 pt-4 text-sm text-stone-500">{t.noPrice}</p>
+          <div className="mt-5 flex flex-col gap-2">
+            <button type="button" onClick={requestQuote} className="btn-primary w-full text-lg">
+              {t.requestNow}
             </button>
-            <button type="button" onClick={requestQuote} className={`${bulk ? "btn-primary" : "btn-ghost"} w-full text-lg`}>
-              {t.quoteCta}
+            <button type="button" onClick={addToCart} className="btn-ghost w-full">
+              {added ? t.added : t.addToQuote}
             </button>
           </div>
           {added && (
-            <Link href={`/${locale}/panier`} className="mt-3 block text-center text-sm font-bold text-brand hover:underline">{t.cart} →</Link>
+            <Link href={`/${locale}/devis`} className="mt-3 block text-center text-sm font-bold text-brand hover:underline">{t.viewQuote} →</Link>
           )}
           {missing && <p className="mt-3 text-center text-sm font-semibold text-brand">{t.missing}</p>}
         </div>

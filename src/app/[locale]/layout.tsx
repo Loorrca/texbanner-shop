@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { dir, getDict, isLocale } from "@/lib/i18n";
 
-// Catalog and prices come from the database: render on request.
+// The catalogue and the home photos come from the database: render on request.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = getDict(locale);
   return {
     title: { default: `Tex Banner — ${t.tagline}`, template: "%s · Tex Banner" },
-    description: t.hero.subtitle,
+    description: t.description,
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
     // No `alternates` here on purpose: Next.js would apply them to every page below,
     // so each page declares its own canonical and hreflang (src/lib/seo.ts).

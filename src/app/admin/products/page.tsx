@@ -3,8 +3,6 @@ import { asc, count } from "drizzle-orm";
 import Link from "next/link";
 import { db, schema } from "@/db";
 import { ProductPreview } from "@/components/ProductPreview";
-import { fromPrice } from "@/lib/catalog";
-import { formatTND } from "@/lib/money";
 import { defaultSelections } from "@/lib/options";
 
 export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
@@ -14,17 +12,18 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
     with: { products: { orderBy: [asc(schema.products.sort), asc(schema.products.nameFr)] } },
   });
   const current = categories.find((c) => c.slug === cat) ?? categories[0];
-  const ordered = current
-    ? await db.select({ productId: schema.orderItems.productId, n: count() }).from(schema.orderItems).groupBy(schema.orderItems.productId)
+  // How often each article was asked for in a quote request, to see what customers want.
+  const requested = current
+    ? await db.select({ productId: schema.quoteItems.productId, n: count() }).from(schema.quoteItems).groupBy(schema.quoteItems.productId)
     : [];
-  const orderCount = new Map(ordered.map((o) => [o.productId, o.n]));
+  const quoteCount = new Map(requested.map((o) => [o.productId, o.n]));
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold">Catalogue</h1>
-          <p className="text-sm text-stone-500">Catégories, produits, photos, options et prix.</p>
+          <p className="text-sm text-stone-500">Catégories, articles, photos et options.</p>
         </div>
         <Link href="/admin/emblems" className="text-sm font-bold text-brand hover:underline">Drapeaux & emblèmes →</Link>
       </div>
@@ -71,11 +70,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                     <span className={`block truncate font-semibold ${p.active ? "" : "text-stone-400"}`}>{p.nameFr}</span>
                     <span className="block text-xs text-stone-500">
                       {p.options.length} option{p.options.length > 1 ? "s" : ""} · {p.images.length} photo{p.images.length > 1 ? "s" : ""}
-                      {orderCount.get(p.id) ? ` · ${orderCount.get(p.id)} commande(s)` : ""}
+                      {quoteCount.get(p.id) ? ` · demandé dans ${quoteCount.get(p.id)} devis` : ""}
                     </span>
                   </span>
                   {!p.active && <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-bold text-stone-600">Masqué</span>}
-                  <span className="text-sm whitespace-nowrap">dès <strong>{formatTND(fromPrice(p))}</strong></span>
                   <span className="text-stone-400">→</span>
                 </Link>
               </li>

@@ -120,27 +120,3 @@ export function PhotosField({ value, onChange }: { value: string[]; onChange: (u
     </div>
   );
 }
-
-/** Price input in dinars, stored in millimes. */
-export function MoneyInput({ value, onChange, allowNegative = false, className = "" }: { value: number; onChange: (millimes: number) => void; allowNegative?: boolean; className?: string }) {
-  const [text, setText] = useState((value / 1000).toFixed(3));
-  const [focused, setFocused] = useState(false);
-  const shown = focused ? text : (value / 1000).toFixed(3);
-  return (
-    <span className={`inline-flex items-center gap-1 ${className}`}>
-      <input
-        inputMode="decimal"
-        value={shown}
-        onFocus={() => { setText((value / 1000).toFixed(3)); setFocused(true); }}
-        onBlur={() => setFocused(false)}
-        onChange={(e) => {
-          setText(e.target.value);
-          const n = Number(e.target.value.replace(",", ".").replace(/\s/g, ""));
-          if (Number.isFinite(n) && (allowNegative || n >= 0)) onChange(Math.round(n * 1000));
-        }}
-        className="field w-28 py-1.5 text-end"
-      />
-      <span className="text-xs text-stone-500">DT</span>
-    </span>
-  );
-}

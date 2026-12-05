@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SHOP } from "@/lib/config";
 import { getDict, isLocale } from "@/lib/i18n";
-import { formatTND } from "@/lib/money";
 import { getQuoteByToken } from "@/lib/quotes";
 
 export const metadata = { title: "Devis", robots: { index: false, follow: false } };
@@ -38,12 +37,9 @@ export default async function QuoteConfirmation({ params }: { params: Promise<{ 
         <ul className="mt-4 divide-y divide-stone-100">
           {quote.items.map((item) => (
             <li key={item.id} className="py-3">
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="font-semibold">
-                  {item.productName} <span className="text-stone-500">× {item.quantity}</span>
-                </span>
-                <span className="text-sm text-stone-500">{formatTND(item.unitPrice * item.quantity, locale)}</span>
-              </div>
+              <span className="font-semibold">
+                {item.productName} <span className="text-stone-500">× {item.quantity}</span>
+              </span>
               <ul className="mt-1 text-xs leading-5 text-stone-500">
                 {item.selections
                   .filter((s) => s.type !== "upload")
@@ -56,7 +52,8 @@ export default async function QuoteConfirmation({ params }: { params: Promise<{ 
             </li>
           ))}
         </ul>
-        <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-500">{q.indicativeNote}</p>
+        {!quote.items.length && <p className="mt-3 text-sm text-stone-500">{q.freeRequest}</p>}
+        {quote.message && <p className="mt-4 whitespace-pre-wrap border-t border-stone-100 pt-3 text-sm text-stone-600" dir="auto">{quote.message}</p>}
       </section>
 
       <p className="mt-6 text-center text-sm text-stone-600">
@@ -66,7 +63,7 @@ export default async function QuoteConfirmation({ params }: { params: Promise<{ 
         <a href="tel:+21698619811" className="font-bold text-brand hover:underline" dir="ltr">{SHOP.mobile}</a>
       </p>
       <p className="mt-6 text-center">
-        <Link href={`/${locale}`} className="btn-ghost">{t.cart.continue}</Link>
+        <Link href={`/${locale}`} className="btn-ghost">{q.backHome}</Link>
       </p>
     </div>
   );

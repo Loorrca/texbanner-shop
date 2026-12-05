@@ -183,6 +183,29 @@ export const hiddenFlags = pgTable("hidden_flags", {
   createdAt: createdAt(),
 });
 
+/* ------------------------------------------------------------- site content */
+
+/**
+ * Small pieces of site content the admin edits, as key → value. Today: the three photos of
+ * the home page (see src/lib/site.ts for the keys and their defaults).
+ */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+/** Photos of the public gallery page (/galerie), managed in /admin/gallery. */
+export const galleryImages = pgTable("gallery_images", {
+  id: id(),
+  /** Public URL of the processed photo (/media/…) */
+  image: text("image").notNull(),
+  captionFr: text("caption_fr").notNull().default(""),
+  captionAr: text("caption_ar").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+  createdAt: createdAt(),
+});
+
 export const categoriesRelations = relations(categories, ({ many }) => ({ products: many(products) }));
 export const productsRelations = relations(products, ({ one }) => ({
   category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
@@ -211,3 +234,4 @@ export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type Quote = typeof quotes.$inferSelect;
 export type QuoteItem = typeof quoteItems.$inferSelect;
+export type GalleryImage = typeof galleryImages.$inferSelect;

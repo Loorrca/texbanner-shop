@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductCard } from "@/components/ProductCard";
+import { TunisiaMap } from "@/components/home/TunisiaMap";
+import {
+  ArrowIcon, AwardIcon, CheckCircleIcon, FabricIcon, FastTruckIcon, GearIcon, HandshakeIcon, PencilIcon,
+  RedHandshakeIcon, RosetteIcon, SolidTruckIcon, StarIcon, TunisiaRoundel,
+} from "@/components/icons";
 import { ProductPreview } from "@/components/ProductPreview";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getCategories } from "@/lib/catalog";
 import { getDict, isLocale } from "@/lib/i18n";
+import { defaultSelections } from "@/lib/options";
 import { localeAlternates } from "@/lib/seo";
+import { getHomeImages } from "@/lib/site";
 import { localBusinessJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -15,134 +21,169 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return isLocale(locale) ? { alternates: localeAlternates(locale, "") } : {};
 }
 
-const FEATURED = ["drapeau-pays", "guirlande-pays", "fanion-table", "banderole-texte", "oriflamme-drapeau", "beach-flag"];
+const FEATURE_ICONS = [AwardIcon, GearIcon, FastTruckIcon, HandshakeIcon];
+const STEP_ICONS = [PencilIcon, FabricIcon, CheckCircleIcon, SolidTruckIcon];
+const TRUST_ICONS = [RosetteIcon, RedHandshakeIcon, StarIcon, TunisiaRoundel];
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
-  const categories = await getCategories();
-  const all = categories.flatMap((c) => c.products);
-  const featured = FEATURED.map((slug) => all.find((p) => p.slug === slug)).filter((p) => p !== undefined);
-  // The part of the title after the first comma is set in red, as in the brand's own material.
-  const cut = t.hero.title.search(/[,،]/);
-  const titleHead = cut < 0 ? t.hero.title : t.hero.title.slice(0, cut + 1) + " ";
-  const titleTail = cut < 0 ? "" : t.hero.title.slice(cut + 1).trim();
+  const [categories, images] = await Promise.all([getCategories(), getHomeImages()]);
+  const home = `/${locale}`;
 
   return (
     <>
       <JsonLd data={localBusinessJsonLd(locale)} />
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div className="pointer-events-none absolute -end-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 start-0 h-[420px] w-[420px] rounded-full bg-sky-400/10 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-14 pb-28 md:grid-cols-2 md:pt-20 md:pb-36">
-          <div>
-            <span className="mb-4 block h-1 w-12 rounded-full bg-brand" />
-            <p className="mb-4 text-sm font-extrabold tracking-widest text-white/80 uppercase">{t.tagline}</p>
-            <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
-              {titleHead}
-              {titleTail && <span className="text-brand">{titleTail}</span>}
+
+      {/* ================================================================ hero */}
+      <section className="hero relative overflow-hidden text-white">
+        <svg className="pointer-events-none absolute -top-px left-0 z-20 h-10 w-full lg:h-14 rtl:-scale-x-100" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden>
+          <path d="M0,0 H1440 V4 C1060,6 640,20 0,58 Z" fill="#fff" />
+        </svg>
+        {/* The photo keeps its own proportions on large screens, so the pole and the city stay in frame. */}
+        <div className="relative aspect-[1048/624] w-full lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-[1048/624] lg:h-full lg:w-auto lg:max-w-[62%]">
+          <Image src={images.hero} alt="" fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover object-center" />
+          <div className="hero-fade absolute inset-0" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 pt-10 pb-28 lg:px-6 lg:pt-[clamp(56px,4.6vw,84px)] lg:pb-[clamp(96px,7.5vw,116px)]">
+          <div className="max-w-[560px]">
+            <h1 className="text-[40px] leading-[1.12] font-extrabold tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,.18)] lg:text-[clamp(40px,3.4vw,50px)]">
+              {t.hero.titleA}
+              <br />
+              <span className="text-brand">{t.hero.accent}</span>
+              {t.hero.titleB}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">{t.hero.subtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/${locale}#categories`} className="btn-primary">{t.hero.cta}</Link>
-              <Link href={`/${locale}/produit/drapeau-pays`} className="btn-ghost text-white">{t.hero.secondary}</Link>
-            </div>
-          </div>
-          <div className="relative">
-            <div className="overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/20">
-              <ProductPreview kind="pavillon" selections={{ country: "tn" }} className="block w-full" title="Drapeau de la Tunisie" />
-            </div>
-            <div className="absolute -bottom-6 -start-6 hidden w-44 overflow-hidden rounded-2xl shadow-xl ring-4 ring-ink sm:block">
-              <ProductPreview kind="fanion-table" selections={{ country: "tn", model: "double", country2: "dz" }} className="block w-full" />
+            <p className="mt-5 max-w-[470px] text-lg leading-relaxed text-white/90">{t.hero.text}</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link href={`${home}#produits`} className="btn-primary">
+                {t.hero.cta} <ArrowIcon />
+              </Link>
+              <Link href={`${home}#contact`} className="btn-ghost border-2 border-white/90 text-white hover:bg-white hover:text-ink">
+                {t.hero.contact}
+              </Link>
             </div>
           </div>
         </div>
-        {/* The wave of the logo's flag, closing the banner: a red band, then the white of the strip below. */}
-        <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full md:h-24" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden>
-          <path d="M0,64 C260,14 540,26 780,58 C1020,90 1250,92 1440,34 L1440,120 L0,120 Z" fill="var(--color-brand)" />
-          <path d="M0,88 C270,44 550,52 790,80 C1030,108 1260,110 1440,62 L1440,120 L0,120 Z" fill="#fff" />
+        <svg className="pointer-events-none absolute -bottom-px left-0 z-20 h-16 w-full lg:h-[90px] rtl:-scale-x-100" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden>
+          <path d="M0,0 C320,58 760,90 1440,94 V110 H0 Z" fill="#d20a14" />
+          <path d="M0,82 C420,72 900,98 1440,101 V110 H0 Z" fill="#fff" />
         </svg>
       </section>
 
-      <section className="border-b border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-          {t.usp.map((u, i) => (
-            <div key={u.t} className="flex items-center gap-4 lg:border-s lg:border-stone-200 lg:px-6 lg:first:border-s-0 lg:first:ps-0">
-              <UspIcon index={i} />
-              <div>
-                <p className="font-bold">{u.t}</p>
-                <p className="text-sm text-stone-500">{u.d}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="categories" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-16">
-        <span className="mb-3 block h-1 w-12 rounded-full bg-brand" />
-        <h2 className="text-3xl font-extrabold">{t.categories}</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => {
-            const first = c.products[0];
-            const name = locale === "ar" ? c.nameAr : c.nameFr;
+      {/* ============================================================ features */}
+      <section className="bg-white pt-4 pb-8">
+        <div className="mx-auto grid max-w-[1240px] gap-y-6 px-4 sm:grid-cols-2 lg:grid-cols-4 lg:px-6">
+          {t.features.map((f, i) => {
+            const Icon = FEATURE_ICONS[i];
             return (
-              <Link key={c.id} href={`/${locale}/categorie/${c.slug}`} className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-stone-200 shadow-sm">
-                {c.image ? (
-                  <Image src={c.image} alt={name} fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                ) : first?.preview ? (
-                  <ProductPreview kind={first.preview} selections={{ country: "tn" }} className="absolute inset-0 h-full w-full transition duration-500 group-hover:scale-105" />
-                ) : null}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                  <p className="text-lg font-extrabold">{name}</p>
-                  <p className="text-xs text-stone-300">{c.products.length} {locale === "ar" ? "منتجات" : "produits"}</p>
+              <div key={f.t} className={`flex items-center gap-4 py-1.5 lg:px-6 ${i ? "lg:border-s lg:border-stone-200" : "lg:ps-0"}`}>
+                <Icon className="h-11 w-11 shrink-0 text-ink" />
+                <div>
+                  <h3 className="font-bold text-ink">{f.t}</h3>
+                  <p className="mt-0.5 text-[13px] text-stone-500">{f.d}</p>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-16">
-        <span className="mb-3 block h-1 w-12 rounded-full bg-brand" />
-        <h2 className="text-3xl font-extrabold">{t.featured}</h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} locale={locale} />
-          ))}
+      {/* =============================================================== about */}
+      <section id="about" className="scroll-mt-28 bg-[linear-gradient(90deg,#f8f9fc_0%,#eef1f6_100%)] py-8">
+        <div className="relative mx-auto grid max-w-[1340px] items-center gap-10 px-4 lg:grid-cols-[1.05fr_1fr] lg:px-6">
+          <div className="relative aspect-[16/7.1] overflow-hidden rounded-2xl shadow-[0_6px_24px_rgba(12,29,64,.10)]">
+            <Image src={images.about} alt={`${t.about.titleA} ${t.about.accent}`} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          </div>
+          <div className="relative z-10 max-w-[460px]">
+            <span className="block h-1 w-11 rounded-full bg-brand" />
+            <h2 className="mt-3 text-[32px] font-extrabold text-ink">
+              {t.about.titleA} <span className="text-brand">{t.about.accent}</span>
+            </h2>
+            <p className="mt-3 text-[16.5px] leading-snug font-bold text-ink">{t.about.lead}</p>
+            <p className="mt-3.5 text-sm leading-relaxed text-stone-600">{t.about.body}</p>
+            <Link href={`${home}/galerie`} className="btn-primary mt-5 py-2.5 text-sm">
+              {t.about.cta} <ArrowIcon />
+            </Link>
+          </div>
+          <TunisiaMap label={t.about.map} className="pointer-events-none absolute end-4 top-1/2 hidden w-[170px] -translate-y-1/2 xl:block" />
         </div>
       </section>
 
-      <section id="atelier" className="mx-auto mt-20 grid max-w-7xl scroll-mt-24 items-center gap-10 px-4 md:grid-cols-2">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lg">
-          <Image src="/images/catalog/atelier-impression.webp" alt={t.about.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+      {/* ============================================================ products */}
+      <section id="produits" className="scroll-mt-28 pt-9 pb-6">
+        <div className="mx-auto max-w-[1340px] px-4 lg:px-6">
+          <h2 className="flex items-center justify-center gap-4 text-3xl font-extrabold text-ink">
+            <span className="block h-1 w-11 rounded-full bg-brand" />
+            {t.products.title}
+          </h2>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+            {categories.map((c) => {
+              const first = c.products[0];
+              const name = locale === "ar" ? c.nameAr : c.nameFr;
+              const photo = c.image ?? first?.images[0];
+              return (
+                <Link key={c.id} href={`${home}/categorie/${c.slug}`} className="group overflow-hidden rounded-[14px] bg-white shadow-[0_6px_24px_rgba(12,29,64,.10)] transition hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(12,29,64,.16)]">
+                  <div className="relative aspect-[330/180] overflow-hidden bg-stone-100">
+                    {photo ? (
+                      <Image src={photo} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                    ) : first?.preview ? (
+                      <ProductPreview kind={first.preview} selections={defaultSelections(first.options)} className="absolute inset-0 h-full w-full" />
+                    ) : null}
+                  </div>
+                  <h3 className="px-3 pt-4 pb-4 text-center text-sm font-bold text-ink">{name}</h3>
+                </Link>
+              );
+            })}
+          </div>
         </div>
-        <div>
-          <span className="mb-3 block h-1 w-12 rounded-full bg-brand" />
-        <h2 className="text-3xl font-extrabold">{t.about.title}</h2>
-          <p className="mt-4 text-lg leading-relaxed text-stone-600">{t.about.body}</p>
+      </section>
+
+      {/* ============================================================= process */}
+      <section id="process" className="scroll-mt-28 py-4">
+        <div className="mx-auto max-w-[1340px] px-4 lg:px-6">
+          <div className="grid items-center gap-8 rounded-[18px] bg-ink px-6 py-9 text-white sm:px-10 lg:grid-cols-[1fr_2.1fr]">
+            <div>
+              <span className="block h-1 w-11 rounded-full bg-brand" />
+              <h2 className="mt-2.5 max-w-xs text-[27px] leading-tight font-extrabold">{t.process.title}</h2>
+              <p className="mt-2.5 text-[15px] leading-normal text-white/85">{t.process.text}</p>
+              <Link href={`${home}/devis`} className="btn-primary mt-5 py-2.5 text-sm">
+                {t.process.cta} <ArrowIcon />
+              </Link>
+            </div>
+            <ol className="relative grid grid-cols-2 gap-y-8 text-center sm:grid-cols-4">
+              <span className="absolute inset-x-[12.5%] top-[42px] hidden h-px bg-white/55 sm:block" aria-hidden />
+              {t.process.steps.map((s, i) => {
+                const Icon = STEP_ICONS[i];
+                return (
+                  <li key={s.t} className="relative">
+                    <span className="mx-auto grid h-[84px] w-[84px] place-items-center rounded-full bg-white text-ink shadow-[0_0_0_6px_rgba(255,255,255,.06)]">
+                      <Icon className="h-10 w-10" />
+                    </span>
+                    <h3 className="mt-4 text-[15px] font-bold">{s.t}</h3>
+                    <p className="mt-1 text-[12.5px] text-white/80">{s.d}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* =============================================================== trust */}
+      <section className="pt-6 pb-2">
+        <div className="mx-auto grid max-w-[1340px] grid-cols-2 gap-y-6 px-4 lg:grid-cols-4 lg:px-6">
+          {t.trust.map((label, i) => {
+            const Icon = TRUST_ICONS[i];
+            return (
+              <div key={label} className={`flex items-center justify-center gap-4 px-3 ${i % 2 ? "border-s border-stone-200" : ""} ${i === 2 ? "lg:border-s lg:border-stone-200" : ""}`}>
+                <Icon className="h-11 w-11 shrink-0" />
+                <h3 className="text-[15.5px] leading-snug font-bold whitespace-pre-line text-ink">{label}</h3>
+              </div>
+            );
+          })}
         </div>
       </section>
     </>
-  );
-}
-
-/** Line icons for the four selling points, in the order of `t.usp`. */
-function UspIcon({ index }: { index: number }) {
-  const paths = [
-    // every country: a flag on its pole
-    <><path d="M5 21V3" /><path d="M5 4h12l-2.5 4.5L17 13H5" /></>,
-    // made to measure: a pen
-    <><path d="M4 20l1-4L16 5l3 3L8 19l-4 1Z" /><path d="M14 7l3 3" /></>,
-    // secure payment: a shield with a check
-    <><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></>,
-    // delivery: a truck
-    <><path d="M3 6h11v10H3z" /><path d="M14 9h4l3 3.5V16h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></>,
-  ];
-  return (
-    <svg viewBox="0 0 24 24" className="h-10 w-10 shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {paths[index] ?? paths[0]}
-    </svg>
   );
 }

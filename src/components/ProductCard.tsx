@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProductPreview } from "./ProductPreview";
-import { fromPrice } from "@/lib/catalog";
-import { formatTND } from "@/lib/money";
 import { defaultSelections } from "@/lib/options";
 import { getDict, type Locale } from "@/lib/i18n";
 import type { Product } from "@/db/schema";
@@ -22,10 +20,7 @@ export function ProductCard({ product: p, locale }: { product: Product; locale: 
       <div className="flex flex-1 flex-col gap-1 p-4">
         <h3 className="font-bold leading-snug">{name}</h3>
         <p className="line-clamp-2 text-sm text-stone-500">{locale === "ar" ? p.descAr : p.descFr}</p>
-        <div className="mt-auto flex items-end justify-between pt-3">
-          <span className="text-sm text-stone-500">
-            {t.from} <strong className="text-base text-ink">{formatTND(fromPrice(p), locale)}</strong>
-          </span>
+        <div className="mt-auto flex items-end justify-end pt-3">
           <span className="text-sm font-bold text-brand group-hover:underline">{t.viewProduct} →</span>
         </div>
       </div>

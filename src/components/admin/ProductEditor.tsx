@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { deleteProduct, duplicateProduct, saveProduct } from "@/app/admin/catalog-actions";
 import { ProductPreview } from "@/components/ProductPreview";
-import { formatTND } from "@/lib/money";
 import { defaultSelections, type OptionChoice, type ProductOption } from "@/lib/options";
 import { PREVIEW_KINDS, slugify } from "@/lib/preview-kinds";
-import { MoneyInput, PhotosField } from "./media";
+import { PhotosField } from "./media";
 
 export type EditableProduct = {
   id?: string;
@@ -20,6 +19,7 @@ export type EditableProduct = {
   descAr: string;
   preview: string | null;
   images: string[];
+  /** Kept from the priced shop (database column); no longer edited or shown. */
   basePrice: number;
   options: ProductOption[];
   active: boolean;
@@ -100,22 +100,6 @@ export function ProductEditor({
       return next;
     });
 
-  // Price range shown to the admin: cheapest and most expensive combination of choices.
-  const priceRange = useMemo(() => {
-    let min = p.basePrice, max = p.basePrice;
-    for (const o of options) {
-      if (o.type === "select" && o.choices.length) {
-        const d = o.choices.map((c) => c.priceDelta);
-        if (!o.showIf) min += Math.min(...d);
-        max += Math.max(0, ...d);
-      } else if (o.type !== "select") {
-        max += Math.max(0, o.priceDelta);
-        if (o.type === "country") min += o.priceDelta;
-      }
-    }
-    return { min, max };
-  }, [p.basePrice, options]);
-
   const previewSelections = useMemo(() => defaultSelections(options.filter((o) => o.type !== "select" || o.choices.length > 0)), [options]);
 
   function save() {
@@ -185,9 +169,6 @@ export function ProductEditor({
                   <option key={c.id} value={c.id}>{c.nameFr}</option>
                 ))}
               </select>
-            </Field>
-            <Field label="Prix de base *" hint="Prix final = prix de base + suppléments des options choisies.">
-              <MoneyInput value={p.basePrice} onChange={(v) => set("basePrice", v)} />
             </Field>
             <Field label="Adresse de la page" hint={`/fr/produit/${p.slug || "…"}`}>
               <input
@@ -284,7 +265,6 @@ export function ProductEditor({
           <p className="mt-1 text-xs text-stone-500">{p.active ? "Visible dans la boutique." : "Masqué : seuls les administrateurs le voient."}</p>
           <dl className="mt-4 space-y-1 border-t border-stone-100 pt-3 text-sm">
             <div className="flex justify-between"><dt className="text-stone-500">Catégorie</dt><dd className="font-semibold">{category?.nameFr ?? "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-stone-500">Prix</dt><dd className="font-semibold">{priceRange.min === priceRange.max ? formatTND(priceRange.min) : `${formatTND(priceRange.min)} – ${formatTND(priceRange.max)}`}</dd></div>
             <div className="flex justify-between"><dt className="text-stone-500">Photos</dt><dd className="font-semibold">{p.images.length}</dd></div>
             <div className="flex justify-between"><dt className="text-stone-500">Options</dt><dd className="font-semibold">{rows.length}</dd></div>
           </dl>
@@ -373,9 +353,6 @@ function OptionCard({
 
       {o.type !== "select" && (
         <div className="mt-3 flex flex-wrap items-end gap-4">
-          <Field label={o.type === "country" ? "Supplément" : o.type === "text" ? "Supplément si un texte est saisi" : "Supplément si un fichier est envoyé"}>
-            <MoneyInput value={o.priceDelta} onChange={(v) => onChange({ priceDelta: v })} allowNegative />
-          </Field>
           {(o.type === "text" || o.type === "upload") && (
             <label className="flex items-center gap-2 pb-2 text-sm font-semibold">
               <input type="checkbox" checked={o.required} onChange={(e) => onChange({ required: e.target.checked })} /> Obligatoire
@@ -478,9 +455,6 @@ function ChoicesEditor({ row, advanced, images, onRow }: { row: Row; advanced: b
               }}
             />
             <input className="field min-w-32 flex-1 py-1.5" dir="rtl" placeholder="الاسم (AR)" value={c.labelAr} maxLength={80} onChange={(e) => patch(i, { labelAr: e.target.value })} />
-            <span className="flex items-center gap-1 text-xs text-stone-500">
-              +<MoneyInput value={c.priceDelta} onChange={(v) => patch(i, { priceDelta: v })} allowNegative />
-            </span>
             <label className="flex items-center gap-1 text-xs text-stone-500" title="Pastille de couleur">
               <input type="checkbox" checked={!!c.swatch} onChange={(e) => patch(i, { swatch: e.target.checked ? "#c8102e" : undefined })} />
               {c.swatch ? <input type="color" value={c.swatch} onChange={(e) => patch(i, { swatch: e.target.value })} className="h-7 w-9 cursor-pointer rounded border border-stone-300" /> : "Couleur"}

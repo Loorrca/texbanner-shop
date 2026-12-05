@@ -9,7 +9,7 @@ export const revalidate = 0;
 
 /**
  * Every page worth indexing, in both languages, with the language alternates Google
- * uses to pair them. Cart, checkout, order and quote pages are private and left out
+ * uses to pair them. Quote pages are private and left out
  * (they also carry robots: noindex).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...entry("", newest(allProducts.map((p) => p.updatedAt)), 1, "weekly"),
+    ...entry("/galerie", new Date(), 0.5, "monthly"),
     ...categories.flatMap((c) => entry(`/categorie/${c.slug}`, newest(c.products.map((p) => p.updatedAt)), 0.8, "weekly")),
     ...allProducts.flatMap((p) => entry(`/produit/${p.slug}`, p.updatedAt, 0.7, "monthly")),
   ];

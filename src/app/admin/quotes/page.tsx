@@ -2,7 +2,6 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { db, schema } from "@/db";
 import { getDict } from "@/lib/i18n";
-import { formatTND } from "@/lib/money";
 
 const QUOTE_STATUS_STYLE: Record<schema.QuoteStatus, string> = {
   NEW: "bg-amber-100 text-amber-800",
@@ -41,7 +40,6 @@ export default async function AdminQuotes({ searchParams }: { searchParams: Prom
               <th className="px-4 py-3 text-start">Référence</th>
               <th className="px-4 py-3 text-start">Client</th>
               <th className="px-4 py-3 text-start">Articles</th>
-              <th className="px-4 py-3 text-end">Indicatif</th>
               <th className="px-4 py-3 text-start">Reçue</th>
               <th className="px-4 py-3 text-start">État</th>
             </tr>
@@ -59,9 +57,8 @@ export default async function AdminQuotes({ searchParams }: { searchParams: Prom
                     {q.company && <span className="block text-xs text-stone-500">{q.company}</span>}
                   </td>
                   <td className="px-4 py-3 text-stone-600">
-                    {q.items.length} réf. · {pieces} pièce{pieces > 1 ? "s" : ""}
+                    {q.items.length ? <>{q.items.length} réf. · {pieces} pièce{pieces > 1 ? "s" : ""}</> : <span className="italic">Demande libre</span>}
                   </td>
-                  <td className="px-4 py-3 text-end">{formatTND(q.indicativeTotal)}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-stone-500">
                     {q.createdAt.toLocaleDateString("fr-TN", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "Africa/Tunis" })}
                   </td>
@@ -73,7 +70,7 @@ export default async function AdminQuotes({ searchParams }: { searchParams: Prom
             })}
             {!quotes.length && (
               <tr>
-                <td colSpan={6} className="px-4 py-12 text-center text-stone-500">Aucune demande pour l&apos;instant.</td>
+                <td colSpan={5} className="px-4 py-12 text-center text-stone-500">Aucune demande pour l&apos;instant.</td>
               </tr>
             )}
           </tbody>

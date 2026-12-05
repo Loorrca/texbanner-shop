@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Selections } from "@/lib/options";
 
+/** One article of the customer's quote request ("ma demande de devis"), kept in the browser until sent. */
 export type CartLine = {
   lineId: string;
   slug: string;
@@ -15,8 +16,6 @@ export type CartLine = {
    * Never a blob: URL — those die with the page that made them, and the cart outlives it.
    */
   uploadImage?: string | null;
-  /** Indicative unit price shown in the UI; the server re-prices on checkout */
-  unitPrice: number;
   quantity: number;
   selections: Selections;
   /** Upload id -> original file name, for display */
