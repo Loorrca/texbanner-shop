@@ -190,10 +190,11 @@ export const StarIcon = ({ className = "h-11 w-11" }: P) => (
 /** The Tunisian flag in a roundel. */
 export const TunisiaRoundel = ({ className = "h-11 w-11" }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    {/* Proportions taken from the reference roundel the user supplied */}
     <circle cx="12" cy="12" r="11.5" fill={RED} />
-    <circle cx="12" cy="12" r="6.6" fill="#fff" />
-    <circle cx="11.2" cy="12" r="5" fill={RED} />
-    <circle cx="12.5" cy="12" r="4" fill="#fff" />
-    <polygon points={star(13.2, 12, 2.4, 1.0, 180)} fill={RED} />
+    <circle cx="12" cy="12" r="6.349" fill="#fff" />
+    <circle cx="12" cy="12" r="4.747" fill={RED} />
+    <circle cx="13.325" cy="12" r="3.863" fill="#fff" />
+    <polygon points={star(13.28, 12, 2.803, 1.093, 180)} fill={RED} />
   </svg>
 );
