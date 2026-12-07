@@ -14,7 +14,7 @@ import { UploadField, type UploadedFile } from "./UploadField";
 type Strings = {
   addToQuote: string; added: string; viewQuote: string; requestNow: string; quantity: string; noPrice: string;
   preview: string; photos: string; uploadHint: string; uploading: string; uploaded: string; remove: string;
-  searchCountry: string; previewNote: string; missing: string; uploadError: string; material: string;
+  searchCountry: string; previewNote: string; missing: string; uploadError: string; material: string; optional: string;
 };
 
 type Props = {
@@ -154,6 +154,7 @@ export function Customizer({ locale, product, t, customFlags = [], hiddenFlags =
                 <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
                   {label(o, locale)}
                   {"required" in o && o.required && <span className="text-brand"> *</span>}
+                  {o.type === "upload" && !o.required && <span className="font-normal text-stone-500"> ({t.optional})</span>}
                 </label>
                 {o.type === "select" && (
                   <div id={id} role="radiogroup" className="flex flex-wrap gap-2">

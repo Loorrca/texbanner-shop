@@ -32,7 +32,7 @@ const TYPE_INFO: Record<ProductOption["type"], { label: string; help: string; co
   select: { label: "Liste de choix", help: "Tailles, matières, couleurs… chaque choix peut ajouter un supplément.", color: "bg-blue-100 text-blue-800" },
   country: { label: "Choix du drapeau", help: "Le client choisit un pays, une organisation ou un emblème.", color: "bg-red-100 text-red-800" },
   text: { label: "Texte libre", help: "Texte à imprimer ou graver, saisi par le client.", color: "bg-amber-100 text-amber-800" },
-  upload: { label: "Logo du client", help: "Le client envoie son fichier (PNG, JPG, SVG, PDF).", color: "bg-emerald-100 text-emerald-800" },
+  upload: { label: "Logo du client", help: "Le client joint son fichier (PNG, JPG, SVG, PDF). Seulement pour les articles personnalisés. Pour un article à modèles (Motif 1, 2…), ajoutez au choix un « Mon propre design » et affichez ce champ seulement pour ce choix.", color: "bg-emerald-100 text-emerald-800" },
 };
 
 let uidCounter = 0;
@@ -59,7 +59,7 @@ function newOption(type: ProductOption["type"], rows: Row[]): Row {
       opt = { ...base, type, key: uniqueKey("text", rows), labelFr: "Texte", labelAr: "النص", required: false, maxLength: 120, multiline: false, priceDelta: 0 };
       break;
     case "upload":
-      opt = { ...base, type, key: uniqueKey("logo", rows), labelFr: "Votre logo", labelAr: "شعاركم", required: true, priceDelta: 0 };
+      opt = { ...base, type, key: uniqueKey("logo", rows), labelFr: "Votre logo / design", labelAr: "شعاركم / تصميمكم", required: false, priceDelta: 0 };
       break;
   }
   return { uid: uid(), autoKey: type === "select", opt, autoValues: type === "select" ? [true] : [] };
