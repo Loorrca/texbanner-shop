@@ -124,6 +124,8 @@ export const quotes = pgTable(
     indicativeTotal: integer("indicative_total").notNull().default(0),
     /** Set once the shop has answered, for the admin list */
     answeredAt: timestamp("answered_at", { withTimezone: true }),
+    /** The website visit the request was sent from (pages seen before asking), if known */
+    visitId: text("visit_id").references(() => visits.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
@@ -206,6 +208,59 @@ export const galleryImages = pgTable("gallery_images", {
   createdAt: createdAt(),
 });
 
+/* ---------------------------------------------------------------- analytics */
+
+/**
+ * Anonymous visitor statistics (/admin/visitors). No IP address and no cookie is stored:
+ * a visitor is a hash of IP + browser with a salt that changes every day, so the same
+ * person cannot be followed from one day to the next. A visit ends after 30 min of inactivity.
+ */
+export const visits = pgTable(
+  "visits",
+  {
+    id: id(),
+    visitorHash: text("visitor_hash").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Last page view or the moment the visitor left the page */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    pageviews: integer("pageviews").notNull().default(1),
+    /** Site language at arrival: fr | ar */
+    locale: text("locale").notNull().default("fr"),
+    landingPath: text("landing_path").notNull(),
+    /** Google, Facebook, Direct… (see src/lib/analytics.ts) */
+    source: text("source").notNull().default("Direct"),
+    referrerHost: text("referrer_host").notNull().default(""),
+    utmCampaign: text("utm_campaign").notNull().default(""),
+    /** From Cloudflare's location headers; empty when unknown */
+    country: text("country").notNull().default(""),
+    region: text("region").notNull().default(""),
+    city: text("city").notNull().default(""),
+    device: text("device").notNull().default(""),
+    browser: text("browser").notNull().default(""),
+    os: text("os").notNull().default(""),
+    /** Browser language, e.g. fr-FR */
+    language: text("language").notNull().default(""),
+  },
+  (t) => [index("visits_started_idx").on(t.startedAt), index("visits_hash_idx").on(t.visitorHash, t.lastSeenAt)],
+);
+
+export const pageViews = pgTable(
+  "page_views",
+  {
+    id: id(),
+    visitId: text("visit_id").notNull().references(() => visits.id, { onDelete: "cascade" }),
+    /** Path without the query string, e.g. /fr/produit/drapeau-pays */
+    path: text("path").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("page_views_visit_idx").on(t.visitId), index("page_views_at_idx").on(t.at)],
+);
+
+export const visitsRelations = relations(visits, ({ many }) => ({ pages: many(pageViews) }));
+export const pageViewsRelations = relations(pageViews, ({ one }) => ({
+  visit: one(visits, { fields: [pageViews.visitId], references: [visits.id] }),
+}));
+
 export const categoriesRelations = relations(categories, ({ many }) => ({ products: many(products) }));
 export const productsRelations = relations(products, ({ one }) => ({
   category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
@@ -216,7 +271,10 @@ export const orderItemsRelations = relations(orderItems, ({ one, many }) => ({
   product: one(products, { fields: [orderItems.productId], references: [products.id] }),
   uploads: many(uploads),
 }));
-export const quotesRelations = relations(quotes, ({ many }) => ({ items: many(quoteItems) }));
+export const quotesRelations = relations(quotes, ({ one, many }) => ({
+  items: many(quoteItems),
+  visit: one(visits, { fields: [quotes.visitId], references: [visits.id] }),
+}));
 export const quoteItemsRelations = relations(quoteItems, ({ one, many }) => ({
   quote: one(quotes, { fields: [quoteItems.quoteId], references: [quotes.id] }),
   product: one(products, { fields: [quoteItems.productId], references: [products.id] }),

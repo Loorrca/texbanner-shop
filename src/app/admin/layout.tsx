@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 Devis
                 {newQuotes > 0 && <span className="rounded-full bg-brand px-1.5 py-0.5 text-xs font-extrabold text-white">{newQuotes}</span>}
               </Link>
+              <Link href="/admin/visitors" className="hover:text-brand">Visiteurs</Link>
               <Link href="/admin/products" className="hover:text-brand">Catalogue</Link>
               <Link href="/admin/home" className="hover:text-brand">Page d&apos;accueil</Link>
               <Link href="/admin/gallery" className="hover:text-brand">Galerie</Link>

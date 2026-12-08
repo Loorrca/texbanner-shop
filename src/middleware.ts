@@ -3,6 +3,9 @@ import { isAdminAuthorization } from "@/lib/admin-auth";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 import { fromInternet, maintenanceOn, maintenanceResponse } from "@/lib/maintenance";
 
+/** Same name as STAFF_COOKIE in src/lib/analytics.ts (that module is server-only, the middleware runs on the edge). */
+const STAFF_COOKIE = "tb_staff";
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -13,7 +16,12 @@ export function middleware(req: NextRequest) {
         headers: { "WWW-Authenticate": 'Basic realm="Tex Banner admin", charset="UTF-8"' },
       });
     }
-    return NextResponse.next();
+    // Marks this browser as the shop's own, so its visits to the public site are not counted.
+    const res = NextResponse.next();
+    if (!req.cookies.has(STAFF_COOKIE)) {
+      res.cookies.set(STAFF_COOKIE, "1", { path: "/", maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:" || fromInternet(req) });
+    }
+    return res;
   }
 
   // Maintenance mode holds back visitors from the internet only: the local network,

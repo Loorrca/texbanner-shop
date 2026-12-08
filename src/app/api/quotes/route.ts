@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { GOVERNORATES } from "@/lib/governorates";
+import { linkQuoteToVisit } from "@/lib/analytics";
 import { notifyNewQuote } from "@/lib/mail";
 import { CartItemsSchema } from "@/lib/cart";
 import { createQuote } from "@/lib/quotes";
@@ -45,6 +46,9 @@ export async function POST(req: Request) {
 
   const res = await createQuote(items, locale, customer);
   if (!res.ok) return NextResponse.json({ error: "Selection changed", invalid: res.invalid }, { status: 409 });
+
+  // Lets the admin see which pages the customer looked at before asking.
+  await linkQuoteToVisit(req.headers, res.quote.id);
 
   // The quote is already saved; a mail problem must never turn into an error for the customer.
   notifyNewQuote(res.quote, res.items);

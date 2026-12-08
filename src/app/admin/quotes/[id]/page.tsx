@@ -6,15 +6,32 @@ import { updateQuoteStatus } from "../../actions";
 import { flagSrc } from "@/lib/countries";
 import { GOVERNORATES } from "@/lib/governorates";
 import { getDict } from "@/lib/i18n";
+import { describePath } from "@/lib/analytics";
+import { VisitJourney } from "@/components/admin/VisitJourney";
+
+async function pageNames() {
+  const [products, categories] = await Promise.all([
+    db.select({ slug: schema.products.slug, name: schema.products.nameFr }).from(schema.products),
+    db.select({ slug: schema.categories.slug, name: schema.categories.nameFr }).from(schema.categories),
+  ]);
+  return { products: new Map(products.map((x) => [x.slug, x.name])), categories: new Map(categories.map((x) => [x.slug, x.name])) };
+}
 
 export default async function AdminQuote({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const quote = await db.query.quotes.findFirst({
     where: eq(schema.quotes.id, id),
-    with: { items: { with: { uploads: true } } },
+    with: { items: { with: { uploads: true } }, visit: { with: { pages: { orderBy: (x, { asc }) => asc(x.at) } } } },
   });
   if (!quote) notFound();
+  const names = quote.visit ? await pageNames() : null;
+  const pageLabel = (path: string) => {
+    const d = describePath(path);
+    if (d.kind === "product") return names?.products.get(d.slug!) ?? d.slug!;
+    if (d.kind === "category") return `Catégorie · ${names?.categories.get(d.slug!) ?? d.slug}`;
+    return d.label;
+  };
   const labels = getDict("fr").quote.status;
   const gov = GOVERNORATES.find((g) => g.code === quote.governorate);
   const pieces = quote.items.reduce((n, i) => n + i.quantity, 0);
@@ -43,6 +60,7 @@ export default async function AdminQuote({ params }: { params: Promise<{ id: str
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 space-y-6">
         <div className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <h2 className="mb-3 font-extrabold">Articles demandés <span className="font-normal text-stone-500">· {pieces} pièce{pieces > 1 ? "s" : ""}</span></h2>
           <ul className="divide-y divide-stone-100">
@@ -80,6 +98,20 @@ export default async function AdminQuote({ params }: { params: Promise<{ id: str
               Demande libre : aucun article du catalogue sélectionné. Le besoin est décrit dans le message du client.
             </p>
           )}
+        </div>
+
+        <section className="overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+          <h2 className="px-5 pt-4 font-extrabold">Sa visite sur le site</h2>
+          {quote.visit ? (
+            <VisitJourney
+              visit={quote.visit}
+              pages={quote.visit.pages.map((x) => ({ at: x.at, label: pageLabel(x.path), kind: describePath(x.path).kind }))}
+              open
+            />
+          ) : (
+            <p className="px-5 pt-1 pb-4 text-sm text-stone-500">Visite inconnue (demande envoyée avant la mise en place des statistiques, ou depuis le réseau local).</p>
+          )}
+        </section>
         </div>
 
         <aside className="space-y-4">

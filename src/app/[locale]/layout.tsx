@@ -4,6 +4,7 @@ import "../globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { VisitTracker } from "@/components/VisitTracker";
 import { THEME_KEY } from "@/lib/theme";
 import { dir, getDict, isLocale } from "@/lib/i18n";
 
@@ -38,6 +39,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Header locale={locale} />
           <main>{children}</main>
           <Footer locale={locale} />
+          <VisitTracker />
         </CartProvider>
       </body>
     </html>
