@@ -13,6 +13,8 @@
   --color-brand-dark: #a8080f;
   --color-ink: #0c1d40;
   --color-paper: #f8f9fc;
+  /* Width from which the header shows its links in a row instead of the ☰ menu (850px at default text size). */
+  --breakpoint-nav: 53.125rem;
 }
 
 html {
